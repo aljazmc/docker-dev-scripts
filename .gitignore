@@ -1,0 +1,6 @@
+/node-dev/*
+
+!node-dev/project.sh
+!README.md
+!LICENSE
+!.gitignore
