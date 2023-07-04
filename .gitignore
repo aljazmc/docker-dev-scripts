@@ -1,6 +1,5 @@
 /node-dev/*
+/wordpress-dev/*
 
 !node-dev/project.sh
-!README.md
-!LICENSE
-!.gitignore
+!wordpress-dev/project.sh
