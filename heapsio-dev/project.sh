@@ -1,17 +1,5 @@
 #!/bin/bash
 
-## Checks if OS is linux and docker compose is installed
-
-if [[ "$OSTYPE" != "linux-gnu"* ]]; then
-  echo "Script runs only on GNU/Linux OS. Exiting..."
-  exit
-fi
-
-if [[ ! -x "$(command -v compose version)" ]]; then
-  echo "Compose plugin is not installed. Exiting..."
-  exit
-fi
-
 ## Variables
 
 #PROJECT_NAME=`echo ${PWD##*/}` ## PROJECT_NAME = parent directory
@@ -98,7 +86,6 @@ if [[ ! -f docker-compose.yml ]]; then
 services:
   heapsio-dev:
     build: .
-    user: ${PROJECT_UID}:${PROJECT_GID}
     working_dir: /home/$USER
     environment:
       DISPLAY: $DISPLAY
@@ -115,6 +102,12 @@ services:
       - /dev/snd:/dev/snd
     network_mode: host
 EOF
+
+  if [[ "$OSTYPE" == "linux-gnu"* ]]; then
+    echo "Adding user configuration line to docker-compose.yml for GNU/Linux users."
+    sed -i "3 a \ \ \ \ user\:\ $PROJECT_UID\:$PROJECT_GID" docker-compose.yml
+  fi
+
 fi
 
 if [[ ! -f src/Main.hx ]]; then
@@ -136,9 +129,9 @@ fi
 [ ! -d haxelib/hlsdl ]      && docker compose run --rm heapsio-dev bash -c "haxelib install hlsdl"
 [ ! -d haxelib/hldx ]       && docker compose run --rm heapsio-dev bash -c "haxelib install hldx"
 
-docker compose run --rm heapsio-dev sh -c "printenv"
-docker compose run --rm heapsio-dev haxe compile.hxml
-docker compose run --rm heapsio-dev hl hello.hl
+  docker compose run --rm heapsio-dev sh -c "printenv"
+  docker compose run --rm heapsio-dev haxe compile.hxml
+  docker compose run --rm heapsio-dev hl hello.hl
 
 }
 
