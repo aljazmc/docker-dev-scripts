@@ -25,6 +25,10 @@ A shell in the container, with this directory as the home directory:
 docker compose run --rm node bash
 ```
 
+## > In use
+
+[aljazmc](https://github.com/aljazmc/aljazmc), a Yarn 4 monorepo of dependency-free TypeScript packages (a formatter, a linter, a monorepo release tool and a test runner), is developed with a `project.sh` built from this one: Docker is its only requirement for development.
+
 ## > License
 
 Node.js is free and open-source software licensed under the [MIT License](https://github.com/nodejs/node/blob/main/LICENSE), Yarn under the [BSD 2-Clause License](https://github.com/yarnpkg/berry/blob/master/LICENSE.md).
