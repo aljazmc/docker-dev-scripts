@@ -16,6 +16,7 @@ mkdir "$tmp/bin"
 cat > "$tmp/bin/docker" << 'EOF'
 #!/bin/sh
 [ "$1 $2" = "compose version" ] || echo "docker $*" >> "$CALLS"
+[ -z "$DOWN_FAILS" ]
 EOF
 chmod +x "$tmp/bin/docker"
 export CALLS="$tmp/calls.log" PATH="$tmp/bin:$PATH"
@@ -34,7 +35,7 @@ fail() {
 work() {
 
     mkdir -p src
-    touch src/main.c
+    touch src/main.c docker-compose.yml
     : > "$CALLS"
 
 }
@@ -84,6 +85,16 @@ for script in "$repo"/*/project.sh; do
     work
     bash project.sh clean --force > /dev/null 2>&1 < /dev/null
     removed "clean --force"
+
+    work
+    rm docker-compose.yml
+    bash project.sh clean --force > /dev/null 2>&1 < /dev/null || fail "clean --force without docker-compose.yml fails"
+    [ ! -e src ] || fail "clean --force without docker-compose.yml left files"
+    [ ! -s "$CALLS" ] || fail "clean --force without docker-compose.yml called docker"
+
+    work
+    DOWN_FAILS=1 bash project.sh clean --force > /dev/null 2>&1 < /dev/null && fail "clean --force exits with 0 though docker failed"
+    [ -e src/main.c ] || fail "clean --force removed files though docker failed"
 done
 
 if [ "$failures" -gt 0 ]; then

@@ -119,6 +119,7 @@ Everything else in an environment directory is generated and ignored by git.
 ```sh
 bash tests/test_compose.sh
 bash tests/test_clean.sh
+bash tests/test_errors.sh
 shellcheck */project.sh tests/*.sh
 ```
 
@@ -127,7 +128,9 @@ every environment in a temporary directory, with `docker` replaced by a
 stand-in, and checks that `docker-compose.yml` is written, gets your user
 and group id and your other groups once, and, if Docker is installed, is
 accepted by `docker compose config`. `tests/test_clean.sh` checks, in the
-same way, that `clean` removes nothing unless you confirm or use `--force`. The [lint](.github/workflows/lint.yml)
+same way, that `clean` removes nothing unless you confirm or use `--force`, and
+`tests/test_errors.sh` that every failure, e.g. of any docker call of `start`,
+ends it with a message on stderr and an exit code other than 0. The [lint](.github/workflows/lint.yml)
 workflow runs ShellCheck on every push and pull request.
 
 ## License

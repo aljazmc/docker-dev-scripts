@@ -1,11 +1,13 @@
 #!/bin/bash
 
+set -euo pipefail
+
 ## Variables
 
 PROJECT_NAME=$(basename "$PWD") ## PROJECT_NAME = parent directory
 PROJECT_UID=$(id -u)
 PROJECT_GID=$(id -g)
-PROJECT_GROUPS=$({ id -G; stat -c %g /dev/dri/* /dev/kvm /dev/snd/*; } 2>/dev/null | tr ' ' '\n' | sort -un \
+PROJECT_GROUPS=$({ id -G; stat -c %g /dev/dri/* /dev/kvm /dev/snd/* || true; } 2>/dev/null | tr ' ' '\n' | sort -un \
     | sed "/^0\?$/d; /^$PROJECT_GID$/d" | sed 's/.*/\\n\\1    - "&"/' | tr -d '\n') ## your groups and those of the GPU, KVM and sound devices, as group_add lines for composehack
 PHP_VERSION=8.4.28
 ADMIN_PASSWORD="$PROJECT_NAME-password" ## Joomla requires at least 12 characters
@@ -54,9 +56,11 @@ confirm() {
 
 clean() {
 
-    confirm "$1" || exit 1
+    confirm "${1:-}" || exit 1
 
-    docker compose --profile tools down -v --rmi all --remove-orphans
+    if [[ -f docker-compose.yml ]]; then
+        docker compose --profile tools down -v --rmi all --remove-orphans
+    fi
 
     ## Joomla makes configuration.php read-only
     [[ -f configuration.php ]] && chmod u+w configuration.php
@@ -263,7 +267,7 @@ EOF
 
     fi
 
-    docker compose up -d || return
+    docker compose up -d
 
     echo "Waiting for the Joomla installation to finish."
     for _ in {1..90}; do
@@ -271,8 +275,18 @@ EOF
         sleep 2
     done
 
+    if [[ ! -f configuration.php || -d installation ]]; then
+        echo "Joomla is not installed after 3 minutes, see docker compose logs joomla." >&2
+        return 1
+    fi
+
     echo "Site: http://localhost  Administrator: http://localhost/administrator ($PROJECT_NAME / $ADMIN_PASSWORD)  phpMyAdmin: http://localhost:8080"
 
 }
+
+if ! declare -F "${1:-}" > /dev/null; then
+    echo "Usage: $0 {start|clean|autoload}" >&2
+    exit 1
+fi
 
 "$1" "${@:2}"

@@ -1,8 +1,10 @@
 #!/bin/bash
 
+set -euo pipefail
+
 if [[ "$OSTYPE" != "linux-gnu"* ]]; then
-    echo "This script works only on GNU/Linux systems"
-    exit
+    echo "This script works only on GNU/Linux systems" >&2
+    exit 1
 fi
 
 ## Variables
@@ -10,18 +12,18 @@ fi
 #PROJECT_NAME=`echo ${PWD##*/}` ## PROJECT_NAME = parent directory
 PROJECT_UID=$(id -u)
 PROJECT_GID=$(id -g)
-PROJECT_GROUPS=$({ id -G; stat -c %g /dev/dri/* /dev/kvm /dev/snd/*; } 2>/dev/null | tr ' ' '\n' | sort -un \
+PROJECT_GROUPS=$({ id -G; stat -c %g /dev/dri/* /dev/kvm /dev/snd/* || true; } 2>/dev/null | tr ' ' '\n' | sort -un \
     | sed "/^0\?$/d; /^$PROJECT_GID$/d" | sed 's/.*/\\n\\1    - "&"/' | tr -d '\n') ## your groups and those of the GPU, KVM and sound devices, as group_add lines for composehack
-AMD_GPU=$(grep -l 0x1002 /sys/class/drm/renderD*/device/vendor 2>/dev/null | head -n 1)
+AMD_GPU=$(grep -l 0x1002 /sys/class/drm/renderD*/device/vendor 2>/dev/null | head -n 1 || true)
 AMD_PRIME=${AMD_GPU:+pci-$(basename "$(readlink -f "${AMD_GPU%/vendor}")" | tr :. __)}
-DRI_DEVICE=$(ls -d /dev/dri 2>/dev/null)
-SND_DEVICE=$(ls -d /dev/snd 2>/dev/null)
-MACHINE_ID=$(find /etc/machine-id /var/lib/dbus/machine-id -maxdepth 0 2>/dev/null | head -n 1)
-XAUTH=$(ls "${XAUTHORITY:-$HOME/.Xauthority}" 2>/dev/null) ## mounted only if it exists, as Docker would create a directory in its place
+DRI_DEVICE=$(ls -d /dev/dri 2>/dev/null || true)
+SND_DEVICE=$(ls -d /dev/snd 2>/dev/null || true)
+MACHINE_ID=$(find /etc/machine-id /var/lib/dbus/machine-id -maxdepth 0 2>/dev/null | head -n 1 || true)
+XAUTH=$(ls "${XAUTHORITY:-$HOME/.Xauthority}" 2>/dev/null || true) ## mounted only if it exists, as Docker would create a directory in its place
 # shellcheck disable=SC2016 ## left to docker compose, which reads XAUTHORITY and HOME whenever it starts the container
 XAUTH_PATH='${XAUTHORITY:-$HOME/.Xauthority}'
-NVIDIA_GPU=$(ls /dev/nvidiactl 2>/dev/null)
-NVIDIA_TOOLKIT=$(command -v nvidia-container-runtime-hook)
+NVIDIA_GPU=$(ls /dev/nvidiactl 2>/dev/null || true)
+NVIDIA_TOOLKIT=$(command -v nvidia-container-runtime-hook || true)
 NVIDIA=${NVIDIA_GPU:+${NVIDIA_TOOLKIT:+yes}}
 USER=android
 
@@ -72,9 +74,11 @@ confirm() {
 
 clean() {
 
-    confirm "$1" || exit 1
+    confirm "${1:-}" || exit 1
 
-    docker compose down -v --rmi all --remove-orphans
+    if [[ -f docker-compose.yml ]]; then
+        docker compose down -v --rmi all --remove-orphans
+    fi
 
     generated | xargs -I {} rm -rf {}
 
@@ -84,7 +88,7 @@ compose() {
 
     if [[ ! -f docker-compose.yml ]]; then
         if [[ -n $NVIDIA_GPU && -z $NVIDIA_TOOLKIT ]]; then
-            echo "NVIDIA GPU found, but NVIDIA Container Toolkit is not installed. The container will not use the NVIDIA GPU."
+            echo "NVIDIA GPU found, but NVIDIA Container Toolkit is not installed. The container will not use the NVIDIA GPU." >&2
         fi
         mkdir -p .cache
         cat << EOF > docker-compose.yml
@@ -180,8 +184,8 @@ EOF
 reactnative() {
 
     if ! command -v mate-terminal > /dev/null; then
-        echo "Install mate-terminal to be able to start this development environment!"
-        exit
+        echo "Install mate-terminal to be able to start this development environment!" >&2
+        exit 1
     fi
 
     if [[ ! -f app/package.json ]]; then
@@ -205,5 +209,10 @@ start() {
     reactnative
 
 }
+
+if ! declare -F "${1:-}" > /dev/null; then
+    echo "Usage: $0 {start|clean}" >&2
+    exit 1
+fi
 
 "$1" "${@:2}"

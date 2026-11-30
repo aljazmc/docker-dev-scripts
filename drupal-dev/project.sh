@@ -1,11 +1,13 @@
 #!/bin/bash
 
+set -euo pipefail
+
 ## Variables
 
 PROJECT_NAME=$(basename "$PWD") ## PROJECT_NAME = parent directory
 PROJECT_UID=$(id -u)
 PROJECT_GID=$(id -g)
-PROJECT_GROUPS=$({ id -G; stat -c %g /dev/dri/* /dev/kvm /dev/snd/*; } 2>/dev/null | tr ' ' '\n' | sort -un \
+PROJECT_GROUPS=$({ id -G; stat -c %g /dev/dri/* /dev/kvm /dev/snd/* || true; } 2>/dev/null | tr ' ' '\n' | sort -un \
     | sed "/^0\?$/d; /^$PROJECT_GID$/d" | sed 's/.*/\\n\\1    - "&"/' | tr -d '\n') ## your groups and those of the GPU, KVM and sound devices, as group_add lines for composehack
 
 ## Functions
@@ -46,9 +48,11 @@ confirm() {
 
 clean() {
 
-    confirm "$1" || exit 1
+    confirm "${1:-}" || exit 1
 
-    docker compose down -v --rmi all --remove-orphans
+    if [[ -f docker-compose.yml ]]; then
+        docker compose down -v --rmi all --remove-orphans
+    fi
 
     ## Drupal makes web/sites/default read-only
     [[ -d web/sites ]] && chmod -R u+w web/sites
@@ -206,7 +210,9 @@ start() {
 
     fi
 
-    if ! docker compose run --rm drupal drush status --field=bootstrap | grep -q Successful; then
+    local bootstrap
+    bootstrap=$(docker compose run --rm drupal drush status --field=bootstrap)
+    if [[ $bootstrap != *Successful* ]]; then
         docker compose run --rm drupal drush site:install standard \
             --db-url="mysql://$PROJECT_NAME:$PROJECT_NAME@database:3306/$PROJECT_NAME" \
             --site-name="$PROJECT_NAME" \
@@ -220,5 +226,10 @@ start() {
     echo "Site: http://localhost  phpMyAdmin: http://localhost:8080"
 
 }
+
+if ! declare -F "${1:-}" > /dev/null; then
+    echo "Usage: $0 {start|clean}" >&2
+    exit 1
+fi
 
 "$1" "${@:2}"

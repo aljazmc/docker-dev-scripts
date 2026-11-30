@@ -1,17 +1,19 @@
 #!/bin/bash
 
+set -euo pipefail
+
 ## Check if OS is GNU/Linux
 
 if [[ "$OSTYPE" != "linux-gnu"* ]]; then
-    echo "Script runs only on GNU/Linux OS. Exiting..."
-    exit
+    echo "Script runs only on GNU/Linux OS. Exiting..." >&2
+    exit 1
 fi
 
 ## Check if Docker compose plugin is installed
 
 if ! docker compose version > /dev/null 2>&1; then
-    echo "Compose plugin is not installed. Exiting..."
-    exit
+    echo "Compose plugin is not installed. Exiting..." >&2
+    exit 1
 fi
 
 ## Variables
@@ -19,18 +21,18 @@ fi
 PROJECT_NAME=${PWD##*/} ## PROJECT_NAME = parent directory, also the name of the application
 PROJECT_UID=$(id -u)
 PROJECT_GID=$(id -g)
-PROJECT_GROUPS=$({ id -G; stat -c %g /dev/dri/* /dev/kvm /dev/snd/*; } 2>/dev/null | tr ' ' '\n' | sort -un \
+PROJECT_GROUPS=$({ id -G; stat -c %g /dev/dri/* /dev/kvm /dev/snd/* || true; } 2>/dev/null | tr ' ' '\n' | sort -un \
     | sed "/^0\?$/d; /^$PROJECT_GID$/d" | sed 's/.*/\\n\\1    - "&"/' | tr -d '\n') ## your groups and those of the GPU, KVM and sound devices, as group_add lines for composehack
-AMD_GPU=$(grep -l 0x1002 /sys/class/drm/renderD*/device/vendor 2>/dev/null | head -n 1)
+AMD_GPU=$(grep -l 0x1002 /sys/class/drm/renderD*/device/vendor 2>/dev/null | head -n 1 || true)
 AMD_PRIME=${AMD_GPU:+pci-$(basename "$(readlink -f "${AMD_GPU%/vendor}")" | tr :. __)}
-DRI_DEVICE=$(ls -d /dev/dri 2>/dev/null)
-SND_DEVICE=$(ls -d /dev/snd 2>/dev/null)
-MACHINE_ID=$(find /etc/machine-id /var/lib/dbus/machine-id -maxdepth 0 2>/dev/null | head -n 1)
-XAUTH=$(ls "${XAUTHORITY:-$HOME/.Xauthority}" 2>/dev/null) ## mounted only if it exists, as Docker would create a directory in its place
+DRI_DEVICE=$(ls -d /dev/dri 2>/dev/null || true)
+SND_DEVICE=$(ls -d /dev/snd 2>/dev/null || true)
+MACHINE_ID=$(find /etc/machine-id /var/lib/dbus/machine-id -maxdepth 0 2>/dev/null | head -n 1 || true)
+XAUTH=$(ls "${XAUTHORITY:-$HOME/.Xauthority}" 2>/dev/null || true) ## mounted only if it exists, as Docker would create a directory in its place
 # shellcheck disable=SC2016 ## left to docker compose, which reads XAUTHORITY and HOME whenever it starts the container
 XAUTH_PATH='${XAUTHORITY:-$HOME/.Xauthority}'
-NVIDIA_GPU=$(ls /dev/nvidiactl 2>/dev/null)
-NVIDIA_TOOLKIT=$(command -v nvidia-container-runtime-hook)
+NVIDIA_GPU=$(ls /dev/nvidiactl 2>/dev/null || true)
+NVIDIA_TOOLKIT=$(command -v nvidia-container-runtime-hook || true)
 NVIDIA=${NVIDIA_GPU:+${NVIDIA_TOOLKIT:+yes}}
 USER=heaps
 
@@ -72,9 +74,11 @@ confirm() {
 
 clean() {
 
-    confirm "$1" || exit 1
+    confirm "${1:-}" || exit 1
 
-    docker compose down -v --rmi all --remove-orphans
+    if [[ -f docker-compose.yml ]]; then
+        docker compose down -v --rmi all --remove-orphans
+    fi
 
     generated | xargs -I {} rm -rf {}
 
@@ -84,7 +88,7 @@ compose() {
 
     if [[ ! -f docker-compose.yml ]]; then
         if [[ -n $NVIDIA_GPU && -z $NVIDIA_TOOLKIT ]]; then
-            echo "NVIDIA GPU found, but NVIDIA Container Toolkit is not installed. The container will not use the NVIDIA GPU."
+            echo "NVIDIA GPU found, but NVIDIA Container Toolkit is not installed. The container will not use the NVIDIA GPU." >&2
         fi
         cat << EOF > docker-compose.yml
 services:
@@ -326,7 +330,7 @@ makebundles() {
     ## into self-extracting .sh and .exe files, which unpack the bundle to a temporary directory,
     ## run it and remove the directory again, and into a .dmg disk image
     if [[ ! -d dist/linux/$PROJECT_NAME && ! -d dist/windows/$PROJECT_NAME && ! -d dist/macos/$PROJECT_NAME.app ]]; then
-        echo "No bundles found. Run ./project.sh bundleforlinux, bundleforwindows and/or bundleformac first. Exiting..."
+        echo "No bundles found. Run ./project.sh bundleforlinux, bundleforwindows and/or bundleformac first. Exiting..." >&2
         exit 1
     fi
 
@@ -408,5 +412,10 @@ start() {
     heaps
 
 }
+
+if ! declare -F "${1:-}" > /dev/null; then
+    echo "Usage: $0 {start|clean|bundleforlinux|bundleforwindows|bundleformac|makebundles}" >&2
+    exit 1
+fi
 
 "$1" "${@:2}"
