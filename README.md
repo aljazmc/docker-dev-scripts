@@ -114,6 +114,107 @@ Everything else in an environment directory is generated and ignored by git.
 > [!CAUTION]
 > `./project.sh clean` is meant for developing `project.sh` itself: it removes **all** files in the environment directory except `Dockerfile`, `project.sh` and `README.md`, and runs `docker compose down -v --rmi all --remove-orphans`, which removes the environment's containers, networks, volumes (including databases) and images. Other Docker projects are left untouched. It lists the files and asks first, and `./project.sh clean --force` does not ask. **Your own files are removed too**, so when you develop your own project in an environment, change `clean` first!
 
+## Troubleshooting
+
+### Starting
+
+**`Compose plugin is not installed`, or `docker: unknown command: docker compose`.**
+Install the [Compose plugin](https://docs.docker.com/compose/install/linux/)
+and check it with `docker compose version`. The old `docker-compose` command
+is not enough.
+
+**`permission denied while trying to connect to the docker API`.** Your user
+may not use Docker. Add it to the `docker` group and log in again, see
+[Docker's post-installation steps](https://docs.docker.com/engine/install/linux-postinstall/).
+
+**`failed to connect to the docker API`.** Docker is not running. Start it,
+e.g. with `sudo systemctl start docker`.
+
+**`Usage: ./project.sh {start|clean}`.** The function is missing or
+misspelled. The usage lists the ones of the environment.
+
+**`start` stopped halfway.** It ends at the first error, which is the last
+message. Solve that and run `./project.sh start` again. It keeps existing
+files, so some steps of the first run may be left out, e.g. the packages that
+are installed along with a new `composer.json`, or the SDK once
+`sdk/cmdline-tools/latest` exists. Remove those files, or everything with
+`./project.sh clean`, to run the steps again.
+
+**Building the image takes long, or fails while it downloads packages.** The
+Debian packages come from [snapshot.debian.org](https://snapshot.debian.org/),
+which is slower than the usual mirrors. Downloads are tried again up to ten
+times; run `./project.sh start` once more if that is not enough.
+
+**A Debian package is outdated.** All of them are as of the day in `SNAPSHOT`
+in the `Dockerfile`, security updates included. Raise the day there and
+rebuild the image with `docker compose build`.
+
+### Ports
+
+**`Bind for 0.0.0.0:80 failed: port is already allocated`.** Another
+environment or program uses the port. Stop the other environment with
+`docker compose stop` in its directory, or start this one on ports of its own:
+
+```sh
+PORT_BASE=9000 ./project.sh start
+```
+
+**`PORT_BASE must be a number from 1024 to 65534`.** Choose one in that range,
+or up to 65532 for the labs, which use four ports in a row.
+
+**`docker-compose.yml was made with the default ports, not with PORT_BASE=9000`**
+(or with another `PORT_BASE`). The ports are set when `docker-compose.yml` is
+generated. Leave `PORT_BASE` out to go on with the ones it has.
+`./project.sh clean` lets you start over with others, but removes your files
+and databases too.
+
+### Cleaning
+
+**`clean removes the files of the current directory, so run it in the one of project.sh`.**
+Change to the directory of the environment first; nothing was removed.
+
+**`Nothing removed: run ./project.sh clean --force`.** Without a terminal, as
+in a script, `clean` can't ask you. `--force` removes everything without
+asking.
+
+**An image of another project is gone after `clean`.** It removes all images
+the environment uses, also shared ones such as `mariadb` or `wordpress`.
+Docker pulls them again when they are needed, but images you built yourself
+have to be built again.
+
+### Graphics, sound and the emulator
+
+**`services.bevy.devices must be a array`** (or `godot`, `heaps`, `ocaml`).
+The host has neither `/dev/dri` nor `/dev/snd`, as in many virtual machines
+and over SSH on servers. Delete the line `devices:` of that service from
+`docker-compose.yml`. A window still needs an X server.
+
+**`NVIDIA GPU found, but NVIDIA Container Toolkit is not installed`.** Only a
+warning: the container uses another GPU or software rendering. Install the
+[toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html),
+remove `docker-compose.yml` and run `./project.sh start` again to use it.
+
+**`error gathering device information while adding custom device "/dev/kvm"`.**
+`android-dev` and `reactnative-dev` need hardware virtualization: enable it in
+the BIOS or UEFI of the host, or nested virtualization in a virtual machine.
+
+**`Install mate-terminal to be able to start this development environment!`**
+`android-dev` and `reactnative-dev` run the emulator in it. On Debian and
+Ubuntu install the `mate-terminal` package.
+
+### Single environments
+
+**`Script runs only on GNU/Linux OS`, or `This script works only on GNU/Linux
+systems`.** `bevy-dev`, `godot-dev`, `heaps-dev`,
+`ocaml-dev` and `reactnative-dev` need it, with glibc: Alpine Linux does not
+count.
+
+**`Joomla is not installed after 3 minutes`.** See what it is waiting for with
+`docker compose logs joomla` in `joomla-dev`.
+
+**`Error: Library "core" not found`** in `ocaml-dev`. opam's packages are found
+in a login shell: `docker compose run --rm ocaml bash -lc "cd helloworld && dune build"`.
+
 ## Tests
 
 ```sh
