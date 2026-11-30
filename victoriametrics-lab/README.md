@@ -7,7 +7,7 @@ Monitoring lab: a WordPress site monitored with [VictoriaMetrics](https://victor
 ```
 ./project.sh start      # install WordPress, start the monitoring and Grafana
 ./project.sh traffic    # request WordPress pages for a few minutes, to have something to look at
-./project.sh clean      # remove the containers, images, volumes and all generated files
+./project.sh clean      # remove the containers, images, volumes and all files here, after asking (--force: without)
 ```
 
 `<name>` below stands for `PROJECT_NAME` in `project.sh`: the name of the directory that contains `project.sh`, e.g. `victoriametrics-lab`.

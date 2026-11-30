@@ -28,21 +28,55 @@ USER=android
 CMDLINE_TOOLS_VERSION=13114758
 GRADLE_VERSION=9.0.0 ## keep in sync with GRADLE_HOME and PATH in Dockerfile
 KOTLIN_VERSION=2.2.21
+## sdkmanager only installs the newest of these, so they are downloaded instead
+EMULATOR_ARCHIVE=emulator-linux_x64-16970787.zip ## 37.3.10
+PLATFORM_TOOLS_ARCHIVE=platform-tools_r37.0.3-linux.zip
+SYSTEM_IMAGE_ARCHIVE=x86_64-36_r07.zip
 SYSTEM_IMAGE="system-images;android-36;google_apis;x86_64"
 
 ## Functions
 
-clean() {
-
-    docker compose down -v --rmi all --remove-orphans
+generated() {
 
     find . -mindepth 1 -maxdepth 1 \
         | sed "
             /Dockerfile/d;
             /project.sh/d;
             /README.md/d;
-        " \
-        | xargs -I {} rm -rf {}
+        "
+
+}
+
+confirm() {
+
+    if [[ ! project.sh -ef $0 ]]; then
+        echo "clean removes the files of the current directory, so run it in the one of project.sh." >&2
+        return 1
+    fi
+
+    [[ $1 == --force ]] && return
+
+    echo "clean removes the containers, images and volumes (with the databases) of this environment,"
+    echo "and these files in $PWD:"
+    generated | sort
+
+    if [[ ! -t 0 ]]; then
+        echo "Nothing removed: run ./project.sh clean --force to remove them without being asked." >&2
+        return 1
+    fi
+
+    read -r -p "Type yes to remove them: "
+    [[ $REPLY == yes ]] || { echo "Nothing removed." >&2; return 1; }
+
+}
+
+clean() {
+
+    confirm "$1" || exit 1
+
+    docker compose down -v --rmi all --remove-orphans
+
+    generated | xargs -I {} rm -rf {}
 
 }
 
@@ -103,7 +137,14 @@ composehack() {
 sdk() {
 
     if [[ ! -d sdk/cmdline-tools/latest ]]; then
-        mkdir -p sdk/cmdline-tools
+        mkdir -p sdk/{cmdline-tools,emulator}
+
+        ## avdmanager only knows packages with this file, which sdkmanager would write
+        cat << EOF > sdk/emulator/package.xml
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<sdk:repository xmlns:sdk="http://schemas.android.com/repository/android/common/02" xmlns:generic="http://schemas.android.com/repository/android/generic/02" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><localPackage path="emulator"><type-details xsi:type="generic:genericDetailsType"/><revision><major>37</major><minor>3</minor><micro>10</micro></revision><display-name>Android Emulator</display-name></localPackage></sdk:repository>
+EOF
+
         docker compose run --rm android sh -c " \
             wget https://dl.google.com/android/repository/commandlinetools-linux-${CMDLINE_TOOLS_VERSION}_latest.zip \
             && unzip commandlinetools-linux-${CMDLINE_TOOLS_VERSION}_latest.zip 'cmdline-tools/*' -d sdk/cmdline-tools \
@@ -115,16 +156,22 @@ sdk() {
             && wget https://github.com/JetBrains/kotlin/releases/download/v${KOTLIN_VERSION}/kotlin-compiler-${KOTLIN_VERSION}.zip \
             && unzip kotlin-compiler-${KOTLIN_VERSION}.zip -d sdk \
             && rm kotlin-compiler-${KOTLIN_VERSION}.zip \
+            && wget https://dl.google.com/android/repository/${EMULATOR_ARCHIVE} \
+            && unzip ${EMULATOR_ARCHIVE} -d sdk \
+            && rm ${EMULATOR_ARCHIVE} \
+            && wget https://dl.google.com/android/repository/${PLATFORM_TOOLS_ARCHIVE} \
+            && unzip ${PLATFORM_TOOLS_ARCHIVE} -d sdk \
+            && rm ${PLATFORM_TOOLS_ARCHIVE} \
+            && wget https://dl.google.com/android/repository/sys-img/google_apis/${SYSTEM_IMAGE_ARCHIVE} \
+            && mkdir -p sdk/system-images/android-36/google_apis \
+            && unzip ${SYSTEM_IMAGE_ARCHIVE} -d sdk/system-images/android-36/google_apis \
+            && rm ${SYSTEM_IMAGE_ARCHIVE} \
             && yes | sdkmanager --licenses \
-            && sdkmanager --update \
             && sdkmanager \
                 'build-tools;36.0.0' \
                 'cmake;3.22.1' \
-                'emulator' \
                 'ndk;27.1.12297006' \
-                'platform-tools' \
                 'platforms;android-36' \
-                '$SYSTEM_IMAGE' \
             && echo 'no' | avdmanager create avd -n 1 -k '$SYSTEM_IMAGE'"
     fi
 
@@ -138,7 +185,7 @@ reactnative() {
     fi
 
     if [[ ! -f app/package.json ]]; then
-        mate-terminal -- sh -c "docker compose run --rm android sh -c 'yes | npx @react-native-community/cli init app'"
+        mate-terminal -- sh -c "docker compose run --rm android sh -c 'yes | npx @react-native-community/cli@21.0.0 init app --version 0.88.1'"
         sleep 60
     fi
 
@@ -159,4 +206,4 @@ start() {
 
 }
 
-"$1"
+"$1" "${@:2}"

@@ -6,7 +6,7 @@ Dockerized development environment for the [Laravel](https://laravel.com) web fr
 
 ```
 ./project.sh start      # build the image, generate the project, migrate, build the assets and start the services
-./project.sh clean      # remove the containers, images, volumes and all generated files
+./project.sh clean      # remove the containers, images, volumes and all files here, after asking (--force: without)
 ```
 
 `<name>` below stands for `PROJECT_NAME` in `project.sh`: the name of the directory that contains `project.sh`, e.g. `laravel-dev`.

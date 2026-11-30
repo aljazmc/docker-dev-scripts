@@ -36,17 +36,47 @@ USER=bevy
 
 ## Functions
 
-clean() {
-
-    docker compose down -v --rmi all --remove-orphans
+generated() {
 
     find . -mindepth 1 -maxdepth 1 \
         | sed "
             /Dockerfile/d;
             /project.sh/d;
             /README.md/d;
-        " \
-        | xargs -I {} rm -rf {}
+        "
+
+}
+
+confirm() {
+
+    if [[ ! project.sh -ef $0 ]]; then
+        echo "clean removes the files of the current directory, so run it in the one of project.sh." >&2
+        return 1
+    fi
+
+    [[ $1 == --force ]] && return
+
+    echo "clean removes the containers, images and volumes (with the databases) of this environment,"
+    echo "and these files in $PWD:"
+    generated | sort
+
+    if [[ ! -t 0 ]]; then
+        echo "Nothing removed: run ./project.sh clean --force to remove them without being asked." >&2
+        return 1
+    fi
+
+    read -r -p "Type yes to remove them: "
+    [[ $REPLY == yes ]] || { echo "Nothing removed." >&2; return 1; }
+
+}
+
+clean() {
+
+    confirm "$1" || exit 1
+
+    docker compose down -v --rmi all --remove-orphans
+
+    generated | xargs -I {} rm -rf {}
 
 }
 
@@ -114,7 +144,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-bevy = "0.20"
+bevy = "=0.20.1"
 
 ## Optimize dependencies in debug builds, as recommended by bevy
 [profile.dev]
@@ -178,7 +208,7 @@ fn setup(mut commands: Commands) {
 EOF
     fi
 
-    docker compose run --rm bevy sh -c "rustup default stable && cargo build"
+    docker compose run --rm bevy sh -c "rustup default 1.100.1 && cargo build"
     docker compose run --rm bevy sh -c "cargo run"
     docker compose run --rm bevy sh -c "printenv"
 
@@ -299,4 +329,4 @@ start() {
 
 }
 
-"$1"
+"$1" "${@:2}"

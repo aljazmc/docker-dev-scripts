@@ -6,7 +6,7 @@ Dockerized development environment for [Android](https://developer.android.com) 
 
 ```
 ./project.sh start      # build the image, download the SDK, generate, build and install the app in the emulator
-./project.sh clean      # remove the containers, images, volumes and all generated files
+./project.sh clean      # remove the containers, images, volumes and all files here, after asking (--force: without)
 ```
 
 The host needs `/dev/kvm` (hardware virtualization enabled) for the emulator, and `mate-terminal`, in which the emulator is started.
@@ -22,7 +22,7 @@ The host needs `/dev/kvm` (hardware virtualization enabled) for the emulator, an
 
 ## > Image
 
-Based on `debian:13.7` with `default-jdk`, QEMU, `android-udev-rules` and the X11, sound and GPU libraries the emulator needs. The container uses the host's network and gets `/dev/kvm` and `/dev/snd`.
+Based on `debian:13.8` with `default-jdk`, QEMU, `android-udev-rules` and the X11, sound and GPU libraries the emulator needs. The container uses the host's network and gets `/dev/kvm` and `/dev/snd`.
 
 A shell in the container, with this directory as the home directory:
 

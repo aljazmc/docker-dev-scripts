@@ -1,8 +1,9 @@
-FROM debian:13.7
+FROM debian:13.8
 
 SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 
 ARG DEBIAN_FRONTEND=noninteractive \
+    SNAPSHOT=20261130T000000Z \
     USER=android
 
 ENV ANDROID_HOME="/home/$USER/sdk" \
@@ -50,6 +51,11 @@ libraries=(
     mesa-common-dev
     qemu-system-x86
 )
+## every Debian package as of this day, so a rebuild installs the same versions
+sed -i -e "s|http://deb.debian.org/\(.*\)|http://snapshot.debian.org/archive/\1/$SNAPSHOT|" \
+    -e '/^Suites:/a Check-Valid-Until: no' /etc/apt/sources.list.d/debian.sources
+echo 'Acquire::Retries "10";' > /etc/apt/apt.conf.d/80-snapshot
+
 apt-get update
 apt-get install --no-install-recommends ${runtimeDeps[@]} ${libraries[@]} -y
 apt-get dist-clean

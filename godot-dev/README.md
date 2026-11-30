@@ -10,7 +10,7 @@ Dockerized development environment for [Godot](https://godotengine.org) 4.7 with
 ./project.sh bundleforwindows   # dist/<name>-windows-x86_64.zip
 ./project.sh bundleformac       # dist/<name>-macos.zip
 ./project.sh makebundles        # dist/<name>-linux-x86_64.sh, dist/<name>-windows-x86_64.exe and dist/<name>-macos.dmg from the bundles above
-./project.sh clean      # remove the containers, images, volumes and all generated files
+./project.sh clean      # remove the containers, images, volumes and all files here, after asking (--force: without)
 ```
 
 `project.sh` runs only on GNU/Linux. `./project.sh start` generates `docker-compose.yml` with your user and group id, so generated files are owned by you.
@@ -30,7 +30,7 @@ Each bundle contains a self-contained .NET runtime (`data_<name>_*` folder), so 
 
 ## > Image
 
-Based on `debian:13.7` with the .NET 10 SDK, Godot 4.7 (.NET build) and its export templates in `/opt/godot`, Blender in `/opt/blender` for importing `.blend` files, NSIS for the self-extracting Windows bundle and xorriso for the macOS disk image.
+Based on `debian:13.8` with the .NET 10 SDK, Godot 4.7 (.NET build) and its export templates in `/opt/godot`, Blender in `/opt/blender` for importing `.blend` files, NSIS for the self-extracting Windows bundle and xorriso for the macOS disk image.
 
 A shell in the container, with this directory as the home directory:
 

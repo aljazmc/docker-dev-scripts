@@ -6,7 +6,7 @@ Dockerized development environment for [Python](https://www.python.org).
 
 ```
 ./project.sh start      # build the image, generate `hello.py` if it is missing, compile and run it
-./project.sh clean      # remove the containers, images, volumes and all generated files
+./project.sh clean      # remove the containers, images, volumes and all files here, after asking (--force: without)
 ```
 
 `./project.sh start` generates `docker-compose.yml` and `hello.py`, a "Hello, world!" program, then compiles it to `hello.pyc` and runs it in the `python` container and prints its environment variables. Existing files are not overwritten, so you can develop your own project in their place.
@@ -15,7 +15,7 @@ On GNU/Linux `project.sh` adds your user and group id to the containers in `dock
 
 ## > Image
 
-Based on `debian:13.7` with `python3`. For a web project with a database see `django-dev`.
+Based on `debian:13.8` with `python3`. For a web project with a database see `django-dev`.
 
 A shell in the container, with this directory as the home directory:
 

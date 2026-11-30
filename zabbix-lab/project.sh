@@ -7,22 +7,54 @@ PROJECT_UID=$(id -u)
 PROJECT_GID=$(id -g)
 PROJECT_GROUPS=$({ id -G; stat -c %g /dev/dri/* /dev/kvm /dev/snd/*; } 2>/dev/null | tr ' ' '\n' | sort -un \
     | sed "/^0\?$/d; /^$PROJECT_GID$/d" | sed 's/.*/\\n\\1    - "&"/' | tr -d '\n') ## your groups and those of the GPU, KVM and sound devices, as group_add lines for composehack
-PHP_VERSION=8.4
-ZABBIX_VERSION=8.0
+PHP_VERSION=8.4.28
+WORDPRESS_VERSION=7.1.5
+WPCLI_VERSION=2.12.0
+ZABBIX_VERSION=8.0.0
 
 ## Functions
 
-clean() {
-
-    docker compose --profile tools down -v --rmi all --remove-orphans
+generated() {
 
     find . -mindepth 1 -maxdepth 1 \
         | sed "
             /Dockerfile/d;
             /project.sh/d;
             /README.md/d;
-        " \
-        | xargs -I {} rm -rf {}
+        "
+
+}
+
+confirm() {
+
+    if [[ ! project.sh -ef $0 ]]; then
+        echo "clean removes the files of the current directory, so run it in the one of project.sh." >&2
+        return 1
+    fi
+
+    [[ $1 == --force ]] && return
+
+    echo "clean removes the containers, images and volumes (with the databases) of this environment,"
+    echo "and these files in $PWD:"
+    generated | sort
+
+    if [[ ! -t 0 ]]; then
+        echo "Nothing removed: run ./project.sh clean --force to remove them without being asked." >&2
+        return 1
+    fi
+
+    read -r -p "Type yes to remove them: "
+    [[ $REPLY == yes ]] || { echo "Nothing removed." >&2; return 1; }
+
+}
+
+clean() {
+
+    confirm "$1" || exit 1
+
+    docker compose --profile tools down -v --rmi all --remove-orphans
+
+    generated | xargs -I {} rm -rf {}
 
 }
 
@@ -56,14 +88,14 @@ services:
             GF_SECURITY_ADMIN_USER:     $PROJECT_NAME
             GF_SECURITY_ADMIN_PASSWORD: $PROJECT_NAME
             GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/wordpress.json
-            GF_PLUGINS_PREINSTALL_SYNC: alexanderzobnin-zabbix-app
+            GF_PLUGINS_PREINSTALL_SYNC: alexanderzobnin-zabbix-app@6.12.0
         ports:
             - 3000:3000
         depends_on:
             - zabbix-web
 
     myadmin:
-        image: phpmyadmin/phpmyadmin
+        image: phpmyadmin/phpmyadmin:5.2.3
         environment:
             PMA_HOSTS:              database,zabbix-db
             PMA_PORT:               3306
@@ -75,7 +107,7 @@ services:
             - zabbix-db
 
     wordpress:
-        image: wordpress:php$PHP_VERSION-apache
+        image: wordpress:$WORDPRESS_VERSION-php${PHP_VERSION%.*}-apache
         working_dir: /var/www/html
         volumes:
             - ./wordpress:/var/www/html
@@ -98,7 +130,7 @@ services:
                 condition: service_healthy
 
     wpcli:
-        image: wordpress:cli-php$PHP_VERSION
+        image: wordpress:cli-$WPCLI_VERSION-php${PHP_VERSION%.*}
         working_dir: /var/www/html
         command: /bin/sh -c ' \
             wp core is-installed --url="http://localhost" || { \
@@ -123,13 +155,13 @@ services:
         profiles: [ tools ]
 
     zabbix-agent:
-        image: zabbix/zabbix-agent2:alpine-$ZABBIX_VERSION-latest
+        image: zabbix/zabbix-agent2:alpine-$ZABBIX_VERSION
         environment:
             ZBX_HOSTNAME:           WordPress
             ZBX_SERVER_HOST:        zabbix-server
 
     zabbix-db:
-        image: mariadb:11.8
+        image: mariadb:11.8.10
         command: [ --character-set-server=utf8mb4, --collation-server=utf8mb4_bin ]
         volumes:
             - zabbix_db_data:/var/lib/mysql
@@ -145,7 +177,7 @@ services:
             retries: 30
 
     zabbix-server:
-        image: zabbix/zabbix-server-mysql:alpine-$ZABBIX_VERSION-latest
+        image: zabbix/zabbix-server-mysql:alpine-$ZABBIX_VERSION
         environment:
             DB_SERVER_HOST:         zabbix-db
             MYSQL_DATABASE:         zabbix
@@ -157,7 +189,7 @@ services:
                 condition: service_healthy
 
     zabbix-setup:
-        image: php:$PHP_VERSION-cli-alpine
+        image: php:$PHP_VERSION-cli-alpine3.24
         command: [ php, /setup/setup.php ]
         volumes:
             - ./config/zabbix:/setup:ro
@@ -169,7 +201,7 @@ services:
         profiles: [ tools ]
 
     zabbix-web:
-        image: zabbix/zabbix-web-nginx-mysql:alpine-$ZABBIX_VERSION-latest
+        image: zabbix/zabbix-web-nginx-mysql:alpine-$ZABBIX_VERSION
         environment:
             ZBX_SERVER_HOST:        zabbix-server
             DB_SERVER_HOST:         zabbix-db
@@ -993,4 +1025,4 @@ start() {
 
 }
 
-"$1"
+"$1" "${@:2}"

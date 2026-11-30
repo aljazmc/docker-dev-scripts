@@ -10,20 +10,50 @@ PROJECT_GROUPS=$({ id -G; stat -c %g /dev/dri/* /dev/kvm /dev/snd/*; } 2>/dev/nu
 
 ## Functions
 
-clean() {
-
-    docker compose down -v --rmi all --remove-orphans
-
-    ## Drupal makes web/sites/default read-only
-    [[ -d web/sites ]] && chmod -R u+w web/sites
+generated() {
 
     find . -mindepth 1 -maxdepth 1 \
         | sed "
             /Dockerfile/d;
             /project.sh/d;
             /README.md/d;
-        " \
-        | xargs -I {} rm -rf {}
+        "
+
+}
+
+confirm() {
+
+    if [[ ! project.sh -ef $0 ]]; then
+        echo "clean removes the files of the current directory, so run it in the one of project.sh." >&2
+        return 1
+    fi
+
+    [[ $1 == --force ]] && return
+
+    echo "clean removes the containers, images and volumes (with the databases) of this environment,"
+    echo "and these files in $PWD:"
+    generated | sort
+
+    if [[ ! -t 0 ]]; then
+        echo "Nothing removed: run ./project.sh clean --force to remove them without being asked." >&2
+        return 1
+    fi
+
+    read -r -p "Type yes to remove them: "
+    [[ $REPLY == yes ]] || { echo "Nothing removed." >&2; return 1; }
+
+}
+
+clean() {
+
+    confirm "$1" || exit 1
+
+    docker compose down -v --rmi all --remove-orphans
+
+    ## Drupal makes web/sites/default read-only
+    [[ -d web/sites ]] && chmod -R u+w web/sites
+
+    generated | xargs -I {} rm -rf {}
 
 }
 
@@ -61,7 +91,7 @@ services:
                 condition: service_healthy
 
     myadmin:
-        image: phpmyadmin/phpmyadmin
+        image: phpmyadmin/phpmyadmin:5.2.3
         environment:
             PMA_HOST:               database
             PMA_PORT:               3306
@@ -153,16 +183,22 @@ start() {
         ## composer create-project needs an empty directory
         rm -rf drupal
         docker compose run --rm --no-deps drupal composer create-project \
-            --no-install --no-interaction drupal/recommended-project drupal
+            --no-install --no-interaction drupal/recommended-project drupal 11.4.14
         cp -a drupal/. .
         rm -rf drupal
 
         mkdir -p web/{modules,themes}/custom
 
-        docker compose run --rm --no-deps drupal composer require drush/drush
+        ## the project asks for any ^11.4 of these
+        docker compose run --rm --no-deps drupal composer require --no-update \
+            drupal/core-composer-scaffold:11.4.14 \
+            drupal/core-project-message:11.4.14 \
+            drupal/core-recipe-unpack:11.4.14 \
+            drupal/core-recommended:11.4.14
+        docker compose run --rm --no-deps drupal composer require drush/drush:13.8.1
         docker compose run --rm --no-deps drupal composer config \
             allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
-        docker compose run --rm --no-deps drupal composer require --dev drupal/coder
+        docker compose run --rm --no-deps drupal composer require --dev drupal/coder:9.0.1
 
     else
 
@@ -185,4 +221,4 @@ start() {
 
 }
 
-"$1"
+"$1" "${@:2}"

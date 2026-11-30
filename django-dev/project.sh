@@ -11,17 +11,47 @@ USER=django
 
 ## Functions
 
-clean() {
-
-    docker compose down -v --rmi all --remove-orphans
+generated() {
 
     find . -mindepth 1 -maxdepth 1 \
         | sed "
             /Dockerfile/d;
             /project.sh/d;
             /README.md/d;
-        " \
-        | xargs -I {} rm -rf {}
+        "
+
+}
+
+confirm() {
+
+    if [[ ! project.sh -ef $0 ]]; then
+        echo "clean removes the files of the current directory, so run it in the one of project.sh." >&2
+        return 1
+    fi
+
+    [[ $1 == --force ]] && return
+
+    echo "clean removes the containers, images and volumes (with the databases) of this environment,"
+    echo "and these files in $PWD:"
+    generated | sort
+
+    if [[ ! -t 0 ]]; then
+        echo "Nothing removed: run ./project.sh clean --force to remove them without being asked." >&2
+        return 1
+    fi
+
+    read -r -p "Type yes to remove them: "
+    [[ $REPLY == yes ]] || { echo "Nothing removed." >&2; return 1; }
+
+}
+
+clean() {
+
+    confirm "$1" || exit 1
+
+    docker compose down -v --rmi all --remove-orphans
+
+    generated | xargs -I {} rm -rf {}
 
 }
 
@@ -116,14 +146,14 @@ django() {
 
     if [[ ! -f requirements.txt ]]; then
         cat << EOF > requirements.txt
-Django
-psycopg[binary]
+Django==6.1.3
+psycopg[binary]==3.3.9
 EOF
     fi
 
     docker compose run --rm --no-deps django sh -c " \
         [ -d .venv ] || python3 -m venv .venv \
-        && pip install --upgrade pip \
+        && pip install pip==26.3 \
         && pip install -r requirements.txt"
 
     if [[ ! -f manage.py ]]; then
@@ -182,4 +212,4 @@ start() {
 
 }
 
-"$1"
+"$1" "${@:2}"

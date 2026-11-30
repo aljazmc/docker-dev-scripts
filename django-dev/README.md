@@ -6,7 +6,7 @@ Dockerized development environment for the [Django](https://www.djangoproject.co
 
 ```
 ./project.sh start      # build the image, generate the project, migrate and start the services
-./project.sh clean      # remove the containers, images, volumes and all generated files
+./project.sh clean      # remove the containers, images, volumes and all files here, after asking (--force: without)
 ```
 
 `<name>` below stands for `PROJECT_NAME` in `project.sh`: the name of the directory that contains `project.sh`, e.g. `django-dev`.
@@ -35,7 +35,7 @@ docker compose run --rm django python manage.py test
 
 ## > Image
 
-Based on `debian:13.7` with `python3` and `python3-venv`. `.venv/bin` is first in `PATH`, so `python` and `pip` are the virtual environment's.
+Based on `debian:13.8` with `python3` and `python3-venv`. `.venv/bin` is first in `PATH`, so `python` and `pip` are the virtual environment's.
 
 On GNU/Linux `project.sh` adds your user and group id to the containers in `docker-compose.yml`, so the files they create in this directory are owned by you.
 

@@ -8,20 +8,52 @@ PROJECT_GID=$(id -g)
 PROJECT_GROUPS=$({ id -G; stat -c %g /dev/dri/* /dev/kvm /dev/snd/*; } 2>/dev/null | tr ' ' '\n' | sort -un \
     | sed "/^0\?$/d; /^$PROJECT_GID$/d" | sed 's/.*/\\n\\1    - "&"/' | tr -d '\n') ## your groups and those of the GPU, KVM and sound devices, as group_add lines for composehack
 PHP_VERSION=8.4
+WORDPRESS_VERSION=7.1.5
+WPCLI_VERSION=2.12.0
 
 ## Functions
 
-clean() {
-
-    docker compose --profile tools down -v --rmi all --remove-orphans
+generated() {
 
     find . -mindepth 1 -maxdepth 1 \
         | sed "
             /Dockerfile/d;
             /project.sh/d;
             /README.md/d;
-        " \
-        | xargs -I {} rm -rf {}
+        "
+
+}
+
+confirm() {
+
+    if [[ ! project.sh -ef $0 ]]; then
+        echo "clean removes the files of the current directory, so run it in the one of project.sh." >&2
+        return 1
+    fi
+
+    [[ $1 == --force ]] && return
+
+    echo "clean removes the containers, images and volumes (with the databases) of this environment,"
+    echo "and these files in $PWD:"
+    generated | sort
+
+    if [[ ! -t 0 ]]; then
+        echo "Nothing removed: run ./project.sh clean --force to remove them without being asked." >&2
+        return 1
+    fi
+
+    read -r -p "Type yes to remove them: "
+    [[ $REPLY == yes ]] || { echo "Nothing removed." >&2; return 1; }
+
+}
+
+clean() {
+
+    confirm "$1" || exit 1
+
+    docker compose --profile tools down -v --rmi all --remove-orphans
+
+    generated | xargs -I {} rm -rf {}
 
 }
 
@@ -31,7 +63,7 @@ compose() {
         cat << EOF > docker-compose.yml
 services:
     apache-exporter:
-        image: bitnami/apache-exporter:latest
+        image: bitnami/apache-exporter@sha256:069f78d197331df1c3b0b47f1a6892805e8573178666570b19a1135e6d3f170c
         command: [ --scrape_uri=http://wordpress/server-status?auto ]
         depends_on:
             - wordpress
@@ -70,7 +102,7 @@ services:
             - victoriametrics
 
     myadmin:
-        image: phpmyadmin/phpmyadmin
+        image: phpmyadmin/phpmyadmin:5.2.3
         environment:
             PMA_HOST:               database
             PMA_PORT:               3306
@@ -90,7 +122,7 @@ services:
                 condition: service_healthy
 
     wordpress:
-        image: wordpress:php$PHP_VERSION-apache
+        image: wordpress:$WORDPRESS_VERSION-php$PHP_VERSION-apache
         working_dir: /var/www/html
         volumes:
             - ./wordpress:/var/www/html
@@ -124,7 +156,7 @@ services:
             - 8428:8428
 
     wpcli:
-        image: wordpress:cli-php$PHP_VERSION
+        image: wordpress:cli-$WPCLI_VERSION-php$PHP_VERSION
         working_dir: /var/www/html
         command: /bin/sh -c ' \
             wp core is-installed --url="http://localhost" || { \
@@ -409,4 +441,4 @@ start() {
 
 }
 
-"$1"
+"$1" "${@:2}"

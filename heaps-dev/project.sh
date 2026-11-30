@@ -36,17 +36,47 @@ USER=heaps
 
 ## Functions
 
-clean() {
-
-    docker compose down -v --rmi all --remove-orphans
+generated() {
 
     find . -mindepth 1 -maxdepth 1 \
         | sed "
             /Dockerfile/d;
             /project.sh/d;
             /README.md/d;
-        " \
-        | xargs -I {} rm -rf {}
+        "
+
+}
+
+confirm() {
+
+    if [[ ! project.sh -ef $0 ]]; then
+        echo "clean removes the files of the current directory, so run it in the one of project.sh." >&2
+        return 1
+    fi
+
+    [[ $1 == --force ]] && return
+
+    echo "clean removes the containers, images and volumes (with the databases) of this environment,"
+    echo "and these files in $PWD:"
+    generated | sort
+
+    if [[ ! -t 0 ]]; then
+        echo "Nothing removed: run ./project.sh clean --force to remove them without being asked." >&2
+        return 1
+    fi
+
+    read -r -p "Type yes to remove them: "
+    [[ $REPLY == yes ]] || { echo "Nothing removed." >&2; return 1; }
+
+}
+
+clean() {
+
+    confirm "$1" || exit 1
+
+    docker compose down -v --rmi all --remove-orphans
+
+    generated | xargs -I {} rm -rf {}
 
 }
 
@@ -108,12 +138,12 @@ haxelib() {
 
     docker compose run --rm heaps bash -c " \
         haxelib setup haxelib \
-        && haxelib --global update haxelib \
+        && haxelib --global install haxelib 4.2.0 \
         && haxelib fixrepo"
 
-    for lib in format heaps hlopenal hlsdl hldx; do
-        if [[ ! -d haxelib/$lib ]]; then
-            docker compose run --rm heaps bash -c "haxelib install $lib"
+    for lib in format:3.8.0 heaps:2.1.0 hlopenal:1.16.0 hlsdl:1.16.0 hldx:1.16.0; do
+        if [[ ! -d haxelib/${lib%:*} ]]; then
+            docker compose run --rm heaps bash -c "haxelib install ${lib/:/ }"
         fi
     done
 
@@ -379,4 +409,4 @@ start() {
 
 }
 
-"$1"
+"$1" "${@:2}"

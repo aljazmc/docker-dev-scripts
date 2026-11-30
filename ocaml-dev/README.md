@@ -6,7 +6,7 @@ Dockerized development environment for [OCaml](https://ocaml.org) with [opam](ht
 
 ```
 ./project.sh start      # build the image, set up opam, generate, build and run the project
-./project.sh clean      # remove the containers, images, volumes and all generated files
+./project.sh clean      # remove the containers, images, volumes and all files here, after asking (--force: without)
 ```
 
 `project.sh` runs only on GNU/Linux. `./project.sh start`:
@@ -20,7 +20,7 @@ Existing files are not overwritten, so you can develop your own project in their
 
 ## > Image
 
-Based on `debian:13.7` with `ocaml`, `ocaml-dune` and `opam`, the version control tools opam uses (git, mercurial, darcs, rsync), and the X11, OpenGL, Vulkan, SDL3 and OpenAL libraries graphical programs need.
+Based on `debian:13.8` with `ocaml`, `ocaml-dune` and `opam`, the version control tools opam uses (git, mercurial, darcs, rsync), and the X11, OpenGL, Vulkan, SDL3 and OpenAL libraries graphical programs need.
 
 A shell in the container, with this directory as the home directory:
 

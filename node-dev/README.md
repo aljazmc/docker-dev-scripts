@@ -6,7 +6,7 @@ Dockerized development environment for [Node.js](https://nodejs.org) with [Yarn]
 
 ```
 ./project.sh start      # build the image, create package.json or install its dependencies
-./project.sh clean      # remove the containers, images, volumes and all generated files
+./project.sh clean      # remove the containers, images, volumes and all files here, after asking (--force: without)
 ```
 
 `./project.sh start` generates `docker-compose.yml`, then runs `yarn init -y` if there is no `package.json`, or `yarn install` if there is one, and prints the container's environment variables. Existing files are not overwritten, so you can develop your own project in their place.
@@ -17,7 +17,7 @@ The container uses the host's network (`network_mode: host`), so development ser
 
 ## > Image
 
-Based on `debian:13.7` with Node.js (`NODE_VERSION` in `Dockerfile`), downloaded from nodejs.org and verified with the release keys, and Corepack installed with npm. `COREPACK_ENABLE_DOWNLOAD_PROMPT=0` lets Corepack download Yarn without asking.
+The Dockerfile of [aljazmc/node-debian](https://github.com/aljazmc/dockerfiles/tree/main/node/debian), with the Debian packages pinned to a day (`SNAPSHOT`). Based on `debian:13.8` with Node.js (`NODE_VERSION`), downloaded from nodejs.org for amd64 or arm64 and verified with the release keys, Corepack (`COREPACK_VERSION`) installed with npm, and ShellCheck. Arguments that are not a command are passed to `node`, e.g. `docker compose run --rm node hello.js`. `COREPACK_ENABLE_DOWNLOAD_PROMPT=0` lets Corepack download Yarn without asking.
 
 A shell in the container, with this directory as the home directory:
 

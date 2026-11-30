@@ -7,7 +7,7 @@ Dockerized development environment for the [Joomla!](https://www.joomla.org) con
 ```
 ./project.sh start      # install Joomla and start the services
 ./project.sh autoload   # regenerate the optimized Composer autoloader
-./project.sh clean      # remove the containers, images, volumes and all generated files
+./project.sh clean      # remove the containers, images, volumes and all files here, after asking (--force: without)
 ```
 
 `<name>` below stands for `PROJECT_NAME` in `project.sh`: the name of the directory that contains `project.sh`, e.g. `joomla-dev`. Joomla requires an administrator password of at least 12 characters, so it is `<name>-password`.

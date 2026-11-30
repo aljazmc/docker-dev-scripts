@@ -6,7 +6,7 @@ Dockerized development environment for the [Drupal](https://www.drupal.org) cont
 
 ```
 ./project.sh start      # build the image, generate the project, install Drupal and start the services
-./project.sh clean      # remove the containers, images, volumes and all generated files
+./project.sh clean      # remove the containers, images, volumes and all files here, after asking (--force: without)
 ```
 
 `<name>` below stands for `PROJECT_NAME` in `project.sh`: the name of the directory that contains `project.sh`, e.g. `drupal-dev`.

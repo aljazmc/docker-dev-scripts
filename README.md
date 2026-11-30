@@ -3,7 +3,7 @@
 [![CI](https://github.com/aljazmc/docker-dev-scripts/actions/workflows/ci.yml/badge.svg)](https://github.com/aljazmc/docker-dev-scripts/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
-[![Debian 13.7](https://img.shields.io/badge/Debian-13.7-a81d33?logo=debian&logoColor=white)](https://www.debian.org/)
+[![Debian 13.8](https://img.shields.io/badge/Debian-13.8-a81d33?logo=debian&logoColor=white)](https://www.debian.org/)
 [![Bash](https://img.shields.io/badge/Bash-project.sh-4eaa25?logo=gnubash&logoColor=white)](https://www.gnu.org/software/bash/)
 [![Environments](https://img.shields.io/badge/environments-19%20%2B%203%20labs-0a7bbb)](#environments)
 [![ShellCheck](https://img.shields.io/badge/ShellCheck-checked-4eaa25?logo=gnubash&logoColor=white)](https://www.shellcheck.net/)
@@ -26,8 +26,8 @@ host.
 - **Files owned by you.** On GNU/Linux the containers run with your user and
   group id, and with your other groups and those of the GPU, KVM and sound
   devices.
-- **Simple cleanup.** `./project.sh clean` removes everything the
-  environment created.
+- **Simple cleanup.** `./project.sh clean` lists everything in the
+  environment's directory and removes it once you confirm.
 - **GPU, display and sound.** The graphical environments use the host's GPU
   (Intel, AMD, NVIDIA), X server and PipeWire/PulseAudio.
 - **Monitoring labs.** Prometheus, VictoriaMetrics and Zabbix watch a
@@ -106,18 +106,19 @@ The web environments and labs publish their services on `localhost` (port 80 for
 Each environment directory contains:
 
 * `project.sh` - generates `docker-compose.yml` and the project files, then starts the environment. The functions it can run are its arguments: `start` and `clean` everywhere, and e.g. `bundleforlinux`, `autoload` or `traffic` where the README mentions them.
-* `Dockerfile` - builds the development image, mostly from `debian:13.7`. `joomla-dev`, `wordpress-dev` and the labs use prebuilt images only.
+* `Dockerfile` - builds the development image, mostly from `debian:13.8`. `joomla-dev`, `wordpress-dev` and the labs use prebuilt images only.
 * `README.md` - what `start` does, the generated files, the services and the license of the main project
 
 Everything else in an environment directory is generated and ignored by git.
 
 > [!CAUTION]
-> `./project.sh clean` is meant for developing `project.sh` itself: it removes **all** files in the environment directory except `Dockerfile`, `project.sh` and `README.md`, and runs `docker compose down -v --rmi all --remove-orphans`, which removes the environment's containers, networks, volumes (including databases) and images. Other Docker projects are left untouched. When you develop your own project in an environment, change `clean` first!
+> `./project.sh clean` is meant for developing `project.sh` itself: it removes **all** files in the environment directory except `Dockerfile`, `project.sh` and `README.md`, and runs `docker compose down -v --rmi all --remove-orphans`, which removes the environment's containers, networks, volumes (including databases) and images. Other Docker projects are left untouched. It lists the files and asks first, and `./project.sh clean --force` does not ask. **Your own files are removed too**, so when you develop your own project in an environment, change `clean` first!
 
 ## Tests
 
 ```sh
 bash tests/test_compose.sh
+bash tests/test_clean.sh
 shellcheck */project.sh tests/*.sh
 ```
 
@@ -125,7 +126,8 @@ shellcheck */project.sh tests/*.sh
 every environment in a temporary directory, with `docker` replaced by a
 stand-in, and checks that `docker-compose.yml` is written, gets your user
 and group id and your other groups once, and, if Docker is installed, is
-accepted by `docker compose config`. The [lint](.github/workflows/lint.yml)
+accepted by `docker compose config`. `tests/test_clean.sh` checks, in the
+same way, that `clean` removes nothing unless you confirm or use `--force`. The [lint](.github/workflows/lint.yml)
 workflow runs ShellCheck on every push and pull request.
 
 ## License

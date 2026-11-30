@@ -10,7 +10,7 @@ Dockerized development environment for [Heaps](https://heaps.io) games running o
 ./project.sh bundleforwindows   # dist/<name>-windows-x86_64.zip
 ./project.sh bundleformac       # dist/<name>-macos.zip
 ./project.sh makebundles        # dist/<name>-linux-x86_64.sh, dist/<name>-windows-x86_64.exe and dist/<name>-macos.dmg from the bundles above
-./project.sh clean      # remove the containers, images, volumes and all generated files
+./project.sh clean      # remove the containers, images, volumes and all files here, after asking (--force: without)
 ```
 
 `project.sh` runs only on GNU/Linux. `./project.sh start` generates `docker-compose.yml` with your user and group id, so generated files are owned by you.
@@ -28,7 +28,7 @@ Existing files are not overwritten, so you can develop your own game in their pl
 
 ## > Image
 
-Based on `debian:13.7` with Haxe, HashLink built from source, HashLink's prebuilt Windows (MinGW) and macOS runtimes in `/opt/hashlink`, the MinGW-w64 runtime DLLs, NSIS for the self-extracting Windows bundle and xorriso for the macOS disk image.
+Based on `debian:13.8` with Haxe, HashLink built from source, HashLink's prebuilt Windows (MinGW) and macOS runtimes in `/opt/hashlink`, the MinGW-w64 runtime DLLs, NSIS for the self-extracting Windows bundle and xorriso for the macOS disk image.
 
 A shell in the container, with this directory as the home directory:
 

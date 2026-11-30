@@ -1,8 +1,9 @@
-FROM debian:13.7
+FROM debian:13.8
 
 SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 
 ARG DEBIAN_FRONTEND=noninteractive \
+    SNAPSHOT=20261130T000000Z \
     USER=godot
 
 ENV LANG=C \
@@ -39,7 +40,9 @@ libraries=(
     libgl1
     libgl1-mesa-dri
     libglx-mesa0
+    libicu76
     libsm6
+    libssl3t64
     libvulkan1
     libx11-6
     libxcursor1
@@ -53,6 +56,11 @@ libraries=(
     libxxf86vm1
     mesa-vulkan-drivers
 )
+## every Debian package as of this day, so a rebuild installs the same versions
+sed -i -e "s|http://deb.debian.org/\(.*\)|http://snapshot.debian.org/archive/\1/$SNAPSHOT|" \
+    -e '/^Suites:/a Check-Valid-Until: no' /etc/apt/sources.list.d/debian.sources
+echo 'Acquire::Retries "10";' > /etc/apt/apt.conf.d/80-snapshot
+
 apt-get update
 apt-get install --no-install-recommends ${runtimeDeps[@]} ${libraries[@]} -y
 apt-get dist-clean
@@ -67,11 +75,11 @@ USER $USER
 WORKDIR /home/$USER
 
 RUN <<EOF
-wget https://packages.microsoft.com/config/debian/13/packages-microsoft-prod.deb -O packages-microsoft-prod.deb
-sudo dpkg -i packages-microsoft-prod.deb
-rm packages-microsoft-prod.deb
-sudo apt-get update
-sudo apt-get install --no-install-recommends dotnet-sdk-10.0 -y
+wget https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz
+sudo mkdir -p /usr/share/dotnet
+sudo tar -xzf dotnet-sdk-10.0.404-linux-x64.tar.gz -C /usr/share/dotnet
+rm dotnet-sdk-10.0.404-linux-x64.tar.gz
+sudo ln -s /usr/share/dotnet/dotnet /usr/bin/dotnet
 wget "https://downloads.godotengine.org/?version=4.7.2&flavor=stable&slug=mono_linux_x86_64.zip&platform=linux.64"
 unzip "index.html?version=4.7.2&flavor=stable&slug=mono_linux_x86_64.zip&platform=linux.64"
 sudo mv Godot_v4.7.2-stable_mono_linux_x86_64 /opt/godot
