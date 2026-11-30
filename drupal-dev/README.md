@@ -16,6 +16,8 @@ Dockerized development environment for the [Drupal](https://www.drupal.org) cont
 | Drupal     | http://localhost      | `<name>` / `<name>` |
 | phpMyAdmin | http://localhost:8080 | `root` / `<name>`   |
 
+`PORT_BASE=9000 ./project.sh start` uses other ports, to run next to another environment: the site on 9000 and phpMyAdmin on 9001. `docker-compose.yml` keeps them, so later calls need no `PORT_BASE`.
+
 On the first run (no `composer.json` yet) `./project.sh start` generates a Composer-managed project from `drupal/recommended-project` with [Drush](https://www.drush.org) and [Coder](https://www.drupal.org/project/coder) (PHP_CodeSniffer rules for Drupal), and `phpcs.xml` for `web/modules/custom` and `web/themes/custom`. On later runs it runs `composer install` instead. If the database is empty, Drush installs the standard profile. Existing files are not overwritten, so you can develop your own project in their place. The services wait for the database's health check, so no fixed delays are needed.
 
 Composer, Drush and PHP_CodeSniffer run in the `drupal` container. For example:

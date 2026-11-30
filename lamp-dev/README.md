@@ -17,6 +17,8 @@ Dockerized LAMP (Linux, Apache, MariaDB, PHP) development environment.
 | Apache     | http://localhost      |                   |
 | phpMyAdmin | http://localhost:8080 | `root` / `<name>` |
 
+`PORT_BASE=9000 ./project.sh start` uses other ports, to run next to another environment: the site on 9000 and phpMyAdmin on 9001. `docker-compose.yml` keeps them, so later calls need no `PORT_BASE`.
+
 On the first run (no `composer.json` yet) `./project.sh start` generates a small PHP project:
 
 * `public/index.php` - the document root. It connects to the database with PDO and greets with `src/Hello.php`.

@@ -65,11 +65,45 @@ clean() {
 
 }
 
+ports() {
+
+    ## PORT_BASE=9000 publishes the services on 9000, 9001 and so on, and docker-compose.yml keeps it
+    if [[ -f docker-compose.yml ]]; then
+        local kept
+        kept=$(sed -n 's/^## PORT_BASE=//p' docker-compose.yml)
+        if [[ -n ${PORT_BASE:-} && $PORT_BASE != "$kept" ]]; then
+            echo "docker-compose.yml was made with ${kept:+PORT_BASE=}${kept:-the default ports}, not with PORT_BASE=$PORT_BASE: change the ports in it, and the line at its top, or start over with ./project.sh clean." >&2
+            exit 1
+        fi
+        PORT_BASE=$kept
+    fi
+
+    if [[ -z ${PORT_BASE:-} ]]; then
+        SITE_PORT=80
+        MYADMIN_PORT=8080
+    elif [[ $PORT_BASE =~ ^[1-9][0-9]{3,4}$ ]] && ((PORT_BASE >= 1024 && PORT_BASE <= 65534)); then
+        SITE_PORT=$PORT_BASE
+        MYADMIN_PORT=$((PORT_BASE + 1))
+    else
+        echo "PORT_BASE must be a number from 1024 to 65534, not $PORT_BASE." >&2
+        exit 1
+    fi
+
+    SITE_URL=http://localhost
+    if [[ $SITE_PORT != 80 ]]; then
+        SITE_URL=http://localhost:$SITE_PORT
+    fi
+
+}
+
 compose() {
+
+    ports
 
     if [[ ! -f docker-compose.yml ]]; then
         cat << EOF > docker-compose.yml
-services:
+${PORT_BASE:+## PORT_BASE=$PORT_BASE
+}services:
     composer:
         image: composer:2.2.32
         working_dir: /app
@@ -100,7 +134,7 @@ services:
             PMA_PORT:               3306
             MYSQL_ROOT_PASSWORD:    $PROJECT_NAME
         ports:
-            - 8080:80
+            - $MYADMIN_PORT:80
         depends_on:
             - database
 
@@ -129,7 +163,7 @@ services:
         volumes:
             - .:/var/www/html
         ports:
-            - 80:80
+            - $SITE_PORT:80
         environment:
             DB_HOST:                database
             DB_NAME:                $PROJECT_NAME
@@ -340,7 +374,7 @@ EOF
     docker compose run --rm phpunit
 
     docker compose up -d && \
-    echo "Site: http://localhost  phpMyAdmin: http://localhost:8080"
+    echo "Site: $SITE_URL  phpMyAdmin: http://localhost:$MYADMIN_PORT"
     ## `ls /usr/bin | grep terminal` -- sh -c "docker compose run --rm phpunit-watcher watch"
 
 }

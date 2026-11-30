@@ -18,6 +18,8 @@ Dockerized development environment for [WordPress](https://wordpress.org) themes
 | Administration | http://localhost/wp-admin | `<name>` / `<name>` |
 | phpMyAdmin     | http://localhost:8080     | `root` / `<name>`   |
 
+`PORT_BASE=9000 ./project.sh start` uses other ports, to run next to another environment: the site on 9000 and phpMyAdmin on 9001. `docker-compose.yml` keeps them, so later calls need no `PORT_BASE`.
+
 On the first run (no `src/` yet) `./project.sh start`:
 
 1. creates the theme structure `src/{assets/{ts,scss,fonts,img},parts,patterns,styles,templates}` and `tests/{ts,php}`

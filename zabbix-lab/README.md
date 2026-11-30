@@ -19,6 +19,8 @@ Monitoring lab: a WordPress site monitored with [Zabbix](https://www.zabbix.com)
 | Zabbix     | http://localhost:8081 | `Admin` / `zabbix`  |
 | phpMyAdmin | http://localhost:8080 | `root` / `<name>`   |
 
+`PORT_BASE=9000 ./project.sh start` uses other ports, to run next to another environment: the site on 9000, phpMyAdmin on 9001, Grafana on 9002 and Zabbix on 9003. `docker-compose.yml` keeps them, so later calls need no `PORT_BASE`.
+
 `./project.sh start` generates `docker-compose.yml` and the configuration in `config/`, starts the services, installs WordPress in `wordpress/` and adds 20 sample posts. The services wait for the database's health check, so no fixed delays are needed.
 
 Zabbix (`ZABBIX_VERSION` in `project.sh`) stores its data in its own MariaDB 11.8 (`zabbix-db`), as it does not support the newest MariaDB that WordPress uses. Once its API answers, `config/zabbix/setup.php` adds the `WordPress` host:
@@ -31,7 +33,7 @@ It also disables the default `Zabbix server` host, which expects an agent on 127
 
 Grafana gets the data source and the `WordPress` dashboard, which is also its home dashboard, from `config/grafana/`. Grafana uses the [Zabbix plugin](https://grafana.com/grafana/plugins/alexanderzobnin-zabbix-app/). The files are generated on the first start and not overwritten afterwards, so you can change them.
 
-On GNU/Linux `project.sh` adds your user and group id to the containers in `docker-compose.yml`, so the files they create in this directory are owned by you. The ports are the same in all labs, so run one lab at a time.
+On GNU/Linux `project.sh` adds your user and group id to the containers in `docker-compose.yml`, so the files they create in this directory are owned by you.
 
 ## > License
 

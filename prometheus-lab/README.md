@@ -19,6 +19,8 @@ Monitoring lab: a WordPress site monitored with [Prometheus](https://prometheus.
 | Prometheus | http://localhost:9090 |                     |
 | phpMyAdmin | http://localhost:8080 | `root` / `<name>`   |
 
+`PORT_BASE=9000 ./project.sh start` uses other ports, to run next to another environment: the site on 9000, phpMyAdmin on 9001, Grafana on 9002 and Prometheus on 9003. `docker-compose.yml` keeps them, so later calls need no `PORT_BASE`.
+
 `./project.sh start` generates `docker-compose.yml` and the configuration in `config/`, starts the services, installs WordPress in `wordpress/` and adds 20 sample posts. The services wait for the database's health check, so no fixed delays are needed.
 
 Prometheus scrapes every 15 seconds:
@@ -31,7 +33,7 @@ Prometheus scrapes every 15 seconds:
 
 Grafana gets the data source and the `WordPress` dashboard, which is also its home dashboard, from `config/grafana/`. `config/prometheus/prometheus.yml` holds the scrape targets. The files are generated on the first start and not overwritten afterwards, so you can change them.
 
-On GNU/Linux `project.sh` adds your user and group id to the containers in `docker-compose.yml`, so the files they create in this directory are owned by you. The ports are the same in all labs, so run one lab at a time.
+On GNU/Linux `project.sh` adds your user and group id to the containers in `docker-compose.yml`, so the files they create in this directory are owned by you.
 
 ## > License
 

@@ -18,6 +18,8 @@ Dockerized development environment for the [Joomla!](https://www.joomla.org) con
 | Administrator | http://localhost/administrator | `<name>` / `<name>-password` |
 | phpMyAdmin    | http://localhost:8080          | `root` / `<name>`            |
 
+`PORT_BASE=9000 ./project.sh start` uses other ports, to run next to another environment: the site on 9000 and phpMyAdmin on 9001. `docker-compose.yml` keeps them, so later calls need no `PORT_BASE`.
+
 On the first start the official `joomla` image copies Joomla into this directory and installs it; `./project.sh start` waits until the installation is finished. On the first run it also generates `composer.json` with PHPUnit and PHP_CodeSniffer, `phpunit.xml` and `phpcs.xml` (PSR-12) for your code in `src/` and `tests/`. The services wait for the database's health check, so no fixed delays are needed.
 
 The tool containers (`composer` and `phpunit`) are in the `tools` profile: `docker compose up -d` does not start them, `docker compose run --rm <service>` does. For example:

@@ -61,11 +61,49 @@ clean() {
 
 }
 
+ports() {
+
+    ## PORT_BASE=9000 publishes the services on 9000, 9001 and so on, and docker-compose.yml keeps it
+    if [[ -f docker-compose.yml ]]; then
+        local kept
+        kept=$(sed -n 's/^## PORT_BASE=//p' docker-compose.yml)
+        if [[ -n ${PORT_BASE:-} && $PORT_BASE != "$kept" ]]; then
+            echo "docker-compose.yml was made with ${kept:+PORT_BASE=}${kept:-the default ports}, not with PORT_BASE=$PORT_BASE: change the ports in it, and the line at its top, or start over with ./project.sh clean." >&2
+            exit 1
+        fi
+        PORT_BASE=$kept
+    fi
+
+    if [[ -z ${PORT_BASE:-} ]]; then
+        SITE_PORT=80
+        MYADMIN_PORT=8080
+        GRAFANA_PORT=3000
+        PROMETHEUS_PORT=9090
+    elif [[ $PORT_BASE =~ ^[1-9][0-9]{3,4}$ ]] && ((PORT_BASE >= 1024 && PORT_BASE <= 65532)); then
+        SITE_PORT=$PORT_BASE
+        MYADMIN_PORT=$((PORT_BASE + 1))
+        GRAFANA_PORT=$((PORT_BASE + 2))
+        PROMETHEUS_PORT=$((PORT_BASE + 3))
+    else
+        echo "PORT_BASE must be a number from 1024 to 65532, not $PORT_BASE." >&2
+        exit 1
+    fi
+
+    SITE_URL=http://localhost
+    if [[ $SITE_PORT != 80 ]]; then
+        SITE_URL=http://localhost:$SITE_PORT
+    fi
+
+}
+
 compose() {
+
+    ports
 
     if [[ ! -f docker-compose.yml ]]; then
         cat << EOF > docker-compose.yml
-services:
+${PORT_BASE:+## PORT_BASE=$PORT_BASE
+}services:
     apache-exporter:
         image: bitnami/apache-exporter@sha256:069f78d197331df1c3b0b47f1a6892805e8573178666570b19a1135e6d3f170c
         command: [ --scrape_uri=http://wordpress/server-status?auto ]
@@ -99,9 +137,10 @@ services:
         environment:
             GF_SECURITY_ADMIN_USER:     $PROJECT_NAME
             GF_SECURITY_ADMIN_PASSWORD: $PROJECT_NAME
+            GF_SERVER_ROOT_URL:         http://localhost:$GRAFANA_PORT
             GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/wordpress.json
         ports:
-            - 3000:3000
+            - $GRAFANA_PORT:3000
         depends_on:
             - prometheus
 
@@ -112,7 +151,7 @@ services:
             PMA_PORT:               3306
             MYSQL_ROOT_PASSWORD:    $PROJECT_NAME
         ports:
-            - 8080:80
+            - $MYADMIN_PORT:80
         depends_on:
             - database
 
@@ -131,7 +170,7 @@ services:
             - prometheus_data:/prometheus
             - ./config/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
         ports:
-            - 9090:9090
+            - $PROMETHEUS_PORT:9090
 
     wordpress:
         image: wordpress:$WORDPRESS_VERSION-php$PHP_VERSION-apache
@@ -140,8 +179,12 @@ services:
             - ./wordpress:/var/www/html
             - ./config/apache/status.conf:/etc/apache2/conf-enabled/zz-status.conf:ro
         ports:
-            - 80:80
-        environment:
+            - $SITE_PORT:80
+${PORT_BASE:+        ## WordPress calls itself by its URL, so Apache listens on that port too
+        configs:
+            - source: listen
+              target: /etc/apache2/conf-enabled/zz-listen.conf
+}        environment:
             WORDPRESS_DB_HOST:      database
             WORDPRESS_DB_USER:      $PROJECT_NAME
             WORDPRESS_DB_PASSWORD:  $PROJECT_NAME
@@ -160,9 +203,9 @@ services:
         image: wordpress:cli-$WPCLI_VERSION-php$PHP_VERSION
         working_dir: /var/www/html
         command: /bin/sh -c ' \
-            wp core is-installed --url="http://localhost" || { \
+            wp core is-installed --url="$SITE_URL" || { \
                 wp core install \
-                --url="http://localhost" \
+                --url="$SITE_URL" \
                 --title="$PROJECT_NAME" \
                 --admin_user="$PROJECT_NAME" \
                 --admin_password="$PROJECT_NAME" \
@@ -185,6 +228,11 @@ volumes:
     db_data:
     grafana_data:
     prometheus_data:
+${PORT_BASE:+
+configs:
+    listen:
+        content: Listen $SITE_PORT
+}
 EOF
     fi
 
@@ -437,7 +485,7 @@ start() {
     ## waits until the database is ready and WordPress is copied
     docker compose up -d && \
     docker compose run --rm wpcli && \
-    echo "WordPress: http://localhost  Grafana: http://localhost:3000  Prometheus: http://localhost:9090  phpMyAdmin: http://localhost:8080"
+    echo "WordPress: $SITE_URL  Grafana: http://localhost:$GRAFANA_PORT  Prometheus: http://localhost:$PROMETHEUS_PORT  phpMyAdmin: http://localhost:$MYADMIN_PORT"
 
 }
 

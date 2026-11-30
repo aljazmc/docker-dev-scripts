@@ -99,7 +99,7 @@ cd docker-dev-scripts/node-dev
 | [victoriametrics-lab](victoriametrics-lab/) | WordPress, VictoriaMetrics, exporters, Grafana | monitors WordPress, Apache and MariaDB |
 | [zabbix-lab](zabbix-lab/) | WordPress, Zabbix, Grafana | monitors WordPress, Apache and MariaDB |
 
-The web environments and labs publish their services on `localhost` (port 80 for the site, 8080 for the database tool, 3000 for Grafana), so run one of them at a time. Each environment's `README.md` lists its URLs, credentials and further commands.
+The web environments and labs publish their services on `localhost` (port 80 for the site, 8080 for the database tool, 3000 for Grafana), so only one of them runs at a time, unless the others get ports of their own with `PORT_BASE`, e.g. `PORT_BASE=9000 ./project.sh start` for 9000, 9001 and so on. Each environment's `README.md` lists its URLs, credentials and further commands.
 
 ## Structure
 
@@ -120,6 +120,7 @@ Everything else in an environment directory is generated and ignored by git.
 bash tests/test_compose.sh
 bash tests/test_clean.sh
 bash tests/test_errors.sh
+bash tests/test_ports.sh
 shellcheck */project.sh tests/*.sh
 ```
 
@@ -130,7 +131,8 @@ and group id and your other groups once, and, if Docker is installed, is
 accepted by `docker compose config`. `tests/test_clean.sh` checks, in the
 same way, that `clean` removes nothing unless you confirm or use `--force`, and
 `tests/test_errors.sh` that every failure, e.g. of any docker call of `start`,
-ends it with a message on stderr and an exit code other than 0. The [lint](.github/workflows/lint.yml)
+ends it with a message on stderr and an exit code other than 0.
+`tests/test_ports.sh` checks that `PORT_BASE` moves every published port. The [lint](.github/workflows/lint.yml)
 workflow runs ShellCheck on every push and pull request.
 
 ## License

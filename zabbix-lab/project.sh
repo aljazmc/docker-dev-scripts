@@ -62,11 +62,49 @@ clean() {
 
 }
 
+ports() {
+
+    ## PORT_BASE=9000 publishes the services on 9000, 9001 and so on, and docker-compose.yml keeps it
+    if [[ -f docker-compose.yml ]]; then
+        local kept
+        kept=$(sed -n 's/^## PORT_BASE=//p' docker-compose.yml)
+        if [[ -n ${PORT_BASE:-} && $PORT_BASE != "$kept" ]]; then
+            echo "docker-compose.yml was made with ${kept:+PORT_BASE=}${kept:-the default ports}, not with PORT_BASE=$PORT_BASE: change the ports in it, and the line at its top, or start over with ./project.sh clean." >&2
+            exit 1
+        fi
+        PORT_BASE=$kept
+    fi
+
+    if [[ -z ${PORT_BASE:-} ]]; then
+        SITE_PORT=80
+        MYADMIN_PORT=8080
+        GRAFANA_PORT=3000
+        ZABBIX_PORT=8081
+    elif [[ $PORT_BASE =~ ^[1-9][0-9]{3,4}$ ]] && ((PORT_BASE >= 1024 && PORT_BASE <= 65532)); then
+        SITE_PORT=$PORT_BASE
+        MYADMIN_PORT=$((PORT_BASE + 1))
+        GRAFANA_PORT=$((PORT_BASE + 2))
+        ZABBIX_PORT=$((PORT_BASE + 3))
+    else
+        echo "PORT_BASE must be a number from 1024 to 65532, not $PORT_BASE." >&2
+        exit 1
+    fi
+
+    SITE_URL=http://localhost
+    if [[ $SITE_PORT != 80 ]]; then
+        SITE_URL=http://localhost:$SITE_PORT
+    fi
+
+}
+
 compose() {
+
+    ports
 
     if [[ ! -f docker-compose.yml ]]; then
         cat << EOF > docker-compose.yml
-services:
+${PORT_BASE:+## PORT_BASE=$PORT_BASE
+}services:
     database:
         image: mariadb:11.8.9-ubi
         volumes:
@@ -91,10 +129,11 @@ services:
         environment:
             GF_SECURITY_ADMIN_USER:     $PROJECT_NAME
             GF_SECURITY_ADMIN_PASSWORD: $PROJECT_NAME
+            GF_SERVER_ROOT_URL:         http://localhost:$GRAFANA_PORT
             GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/wordpress.json
             GF_PLUGINS_PREINSTALL_SYNC: alexanderzobnin-zabbix-app@6.12.0
         ports:
-            - 3000:3000
+            - $GRAFANA_PORT:3000
         depends_on:
             - zabbix-web
 
@@ -105,7 +144,7 @@ services:
             PMA_PORT:               3306
             MYSQL_ROOT_PASSWORD:    $PROJECT_NAME
         ports:
-            - 8080:80
+            - $MYADMIN_PORT:80
         depends_on:
             - database
             - zabbix-db
@@ -117,8 +156,12 @@ services:
             - ./wordpress:/var/www/html
             - ./config/apache/status.conf:/etc/apache2/conf-enabled/zz-status.conf:ro
         ports:
-            - 80:80
-        environment:
+            - $SITE_PORT:80
+${PORT_BASE:+        ## WordPress calls itself by its URL, so Apache listens on that port too
+        configs:
+            - source: listen
+              target: /etc/apache2/conf-enabled/zz-listen.conf
+}        environment:
             WORDPRESS_DB_HOST:      database
             WORDPRESS_DB_USER:      $PROJECT_NAME
             WORDPRESS_DB_PASSWORD:  $PROJECT_NAME
@@ -137,9 +180,9 @@ services:
         image: wordpress:cli-$WPCLI_VERSION-php${PHP_VERSION%.*}
         working_dir: /var/www/html
         command: /bin/sh -c ' \
-            wp core is-installed --url="http://localhost" || { \
+            wp core is-installed --url="$SITE_URL" || { \
                 wp core install \
-                --url="http://localhost" \
+                --url="$SITE_URL" \
                 --title="$PROJECT_NAME" \
                 --admin_user="$PROJECT_NAME" \
                 --admin_password="$PROJECT_NAME" \
@@ -214,7 +257,7 @@ services:
             MYSQL_PASSWORD:         $PROJECT_NAME
             PHP_TZ:                 UTC
         ports:
-            - 8081:8080
+            - $ZABBIX_PORT:8080
         depends_on:
             zabbix-db:
                 condition: service_healthy
@@ -225,6 +268,11 @@ volumes:
     db_data:
     grafana_data:
     zabbix_db_data:
+${PORT_BASE:+
+configs:
+    listen:
+        content: Listen $SITE_PORT
+}
 EOF
     fi
 
@@ -1025,7 +1073,7 @@ start() {
     docker compose up -d && \
     docker compose run --rm wpcli && \
     docker compose run --rm zabbix-setup && \
-    echo "WordPress: http://localhost  Grafana: http://localhost:3000  Zabbix: http://localhost:8081  phpMyAdmin: http://localhost:8080"
+    echo "WordPress: $SITE_URL  Grafana: http://localhost:$GRAFANA_PORT  Zabbix: http://localhost:$ZABBIX_PORT  phpMyAdmin: http://localhost:$MYADMIN_PORT"
 
 }
 

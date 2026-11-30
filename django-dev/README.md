@@ -17,6 +17,8 @@ Dockerized development environment for the [Django](https://www.djangoproject.co
 | Admin   | http://localhost:8000/admin | `<name>` / `<name>`             |
 | Adminer | http://localhost:8080       | PostgreSQL, `<name>` / `<name>` |
 
+`PORT_BASE=9000 ./project.sh start` uses other ports, to run next to another environment: Django on 9000 and Adminer on 9001. `docker-compose.yml` keeps them, so later calls need no `PORT_BASE`.
+
 `./project.sh start`:
 
 1. creates `requirements.txt` with `Django` and `psycopg[binary]` if it is missing, and installs it into the virtual environment `.venv/`

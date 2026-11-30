@@ -59,17 +59,51 @@ clean() {
 
 }
 
+ports() {
+
+    ## PORT_BASE=9000 publishes the services on 9000, 9001 and so on, and docker-compose.yml keeps it
+    if [[ -f docker-compose.yml ]]; then
+        local kept
+        kept=$(sed -n 's/^## PORT_BASE=//p' docker-compose.yml)
+        if [[ -n ${PORT_BASE:-} && $PORT_BASE != "$kept" ]]; then
+            echo "docker-compose.yml was made with ${kept:+PORT_BASE=}${kept:-the default ports}, not with PORT_BASE=$PORT_BASE: change the ports in it, and the line at its top, or start over with ./project.sh clean." >&2
+            exit 1
+        fi
+        PORT_BASE=$kept
+    fi
+
+    if [[ -z ${PORT_BASE:-} ]]; then
+        SITE_PORT=8000
+        ADMINER_PORT=8080
+    elif [[ $PORT_BASE =~ ^[1-9][0-9]{3,4}$ ]] && ((PORT_BASE >= 1024 && PORT_BASE <= 65534)); then
+        SITE_PORT=$PORT_BASE
+        ADMINER_PORT=$((PORT_BASE + 1))
+    else
+        echo "PORT_BASE must be a number from 1024 to 65534, not $PORT_BASE." >&2
+        exit 1
+    fi
+
+    SITE_URL=http://localhost
+    if [[ $SITE_PORT != 80 ]]; then
+        SITE_URL=http://localhost:$SITE_PORT
+    fi
+
+}
+
 compose() {
+
+    ports
 
     if [[ ! -f docker-compose.yml ]]; then
         cat << EOF > docker-compose.yml
-services:
+${PORT_BASE:+## PORT_BASE=$PORT_BASE
+}services:
     adminer:
         image: adminer:6.3.1
         environment:
             ADMINER_DEFAULT_SERVER:     database
         ports:
-            - 8080:8080
+            - $ADMINER_PORT:8080
         depends_on:
             - database
 
@@ -94,7 +128,7 @@ services:
             - .:/home/$USER
         command: [ python, manage.py, runserver, 0.0.0.0:8000 ]
         ports:
-            - 8000:8000
+            - $SITE_PORT:8000
         environment:
             HOME:                       /home/$USER
             DATABASE_HOST:              database
@@ -212,7 +246,7 @@ start() {
     django
 
     docker compose up -d && \
-    echo "Site: http://localhost:8000  Admin: http://localhost:8000/admin  Adminer: http://localhost:8080"
+    echo "Site: $SITE_URL  Admin: $SITE_URL/admin  Adminer: http://localhost:$ADMINER_PORT"
 
 }
 

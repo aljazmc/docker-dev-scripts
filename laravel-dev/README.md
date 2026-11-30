@@ -16,6 +16,8 @@ Dockerized development environment for the [Laravel](https://laravel.com) web fr
 | Laravel    | http://localhost      |                   |
 | phpMyAdmin | http://localhost:8080 | `root` / `<name>` |
 
+`PORT_BASE=9000 ./project.sh start` uses other ports, to run next to another environment: the site on 9000 and phpMyAdmin on 9001. `docker-compose.yml` keeps them, so later calls need no `PORT_BASE`.
+
 On the first run (no `artisan` yet) `./project.sh start` generates a project from `laravel/laravel`. On every run it then installs the Composer dependencies, creates `.env` for the `database` service with an application key if it is missing, runs the migrations, installs the npm packages and builds the frontend assets with Vite. Existing files are not overwritten, so you can develop your own application in their place. The services wait for the database's health check, so no fixed delays are needed.
 
 The tool containers (`composer` and `node`) are in the `tools` profile: `docker compose up -d` does not start them, `docker compose run --rm <service>` does. Artisan runs in the `laravel` container. For example:
