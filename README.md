@@ -218,23 +218,37 @@ in a login shell: `docker compose run --rm ocaml bash -lc "cd helloworld && dune
 ## Tests
 
 ```sh
-bash tests/test_compose.sh
-bash tests/test_clean.sh
-bash tests/test_errors.sh
-bash tests/test_ports.sh
-shellcheck */project.sh tests/*.sh
+bash tests/run.sh                    # every test, without Docker's daemon
+bash tests/run.sh tests/unit         # one folder of them
+.github/coverage.sh */project.sh     # the same under kcov: how much of each project.sh they run
+.github/test_per_fix.sh              # every fix after the devices fix of 4 December 2026 has a test
 ```
 
-`tests/test_compose.sh` runs `./project.sh compose` and `composehack` of
-every environment in a temporary directory, with `docker` replaced by a
-stand-in, and checks that `docker-compose.yml` is written, gets your user
-and group id and your other groups once, and, if Docker is installed, is
-accepted by `docker compose config`. `tests/test_clean.sh` checks, in the
-same way, that `clean` removes nothing unless you confirm or use `--force`, and
-`tests/test_errors.sh` that every failure, e.g. of any docker call of `start`,
-ends it with a message on stderr and an exit code other than 0.
-`tests/test_ports.sh` checks that `PORT_BASE` moves every published port. The [lint](.github/workflows/lint.yml)
-workflow runs ShellCheck on every push and pull request.
+Each test is a script of its own, `tests/**/test_*.sh`. The four in
+`tests/integration/environments/` go through every environment in a temporary
+directory, with `docker` replaced by a stand-in:
+
+- `test_compose.sh` runs `./project.sh compose` and `composehack` and checks
+  that `docker-compose.yml` is written, gets your user and group id and your
+  other groups once, and, if Docker is installed, is accepted by
+  `docker compose config`.
+- `test_clean.sh` checks that `clean` removes nothing unless you confirm or
+  use `--force`.
+- `test_errors.sh` checks that every failure, e.g. of any docker call of
+  `start`, ends it with a message on stderr and an exit code other than 0.
+- `test_ports.sh` checks that `PORT_BASE` moves every published port.
+
+`tests/unit/compose/` checks that a machine without `/dev/dri` and `/dev/snd`,
+such as a CI container, gets no empty `devices:` key, which
+`docker compose` 5.8 rejects; `tests/unit/github/` tests the check of a test
+per fix. The tests link each `project.sh` into their temporary directory, so
+kcov counts what they run for the real file.
+
+CI runs the tests, [ShellCheck](https://www.shellcheck.net/) on every script
+and test, the coverage with [kcov](https://github.com/SimonKagstrom/kcov), in
+its job summary, and the check of a test per fix on every push and pull
+request, see [.github/workflows/ci.yml](.github/workflows/ci.yml). `gh act`
+runs the same jobs on localhost in `aljazmc/actions-debian` (see `.actrc`).
 
 ## License
 
