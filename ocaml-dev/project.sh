@@ -27,6 +27,7 @@ AMD_GPU=$(grep -l 0x1002 /sys/class/drm/renderD*/device/vendor 2>/dev/null | hea
 AMD_PRIME=${AMD_GPU:+pci-$(basename "$(readlink -f "${AMD_GPU%/vendor}")" | tr :. __)}
 DRI_DEVICE=$(ls -d /dev/dri 2>/dev/null || true)
 SND_DEVICE=$(ls -d /dev/snd 2>/dev/null || true)
+DEVICES=$DRI_DEVICE$SND_DEVICE ## none in a CI container, where "devices:" would be left empty
 MACHINE_ID=$(find /etc/machine-id /var/lib/dbus/machine-id -maxdepth 0 2>/dev/null | head -n 1 || true)
 XAUTH=$(ls "${XAUTHORITY:-$HOME/.Xauthority}" 2>/dev/null || true) ## mounted only if it exists, as Docker would create a directory in its place
 # shellcheck disable=SC2016 ## left to docker compose, which reads XAUTHORITY and HOME whenever it starts the container
@@ -114,8 +115,8 @@ ${XAUTH:+            XAUTHORITY: $XAUTH_PATH
             __NV_PRIME_RENDER_OFFLOAD: 1
             __GLX_VENDOR_LIBRARY_NAME: nvidia
             __VK_LAYER_NV_optimus: NVIDIA_only
-}        devices:
-${DRI_DEVICE:+            - /dev/dri:/dev/dri
+}${DEVICES:+        devices:
+}${DRI_DEVICE:+            - /dev/dri:/dev/dri
 }${SND_DEVICE:+            - /dev/snd:/dev/snd
 }${NVIDIA:+        deploy:
             resources:
