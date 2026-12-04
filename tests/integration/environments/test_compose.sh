@@ -2,15 +2,15 @@
 #
 # For every environment, "./project.sh compose" writes docker-compose.yml and
 # "./project.sh composehack" adds the user line with your UID and GID, once.
-# Each runs on a copy of project.sh in a temporary folder, with docker
+# Each runs on project.sh, linked into a temporary folder, with docker
 # replaced by a stand-in, so no container, image or volume is touched.
 #
 # Every user line also gets a group_add list of your other groups, and if
 # Docker is installed, "docker compose config" must accept the file.
 #
-# Run from anywhere: bash tests/test_compose.sh
+# Run from anywhere: bash tests/integration/environments/test_compose.sh
 
-repo=$(cd "$(dirname "$0")/.." && pwd) || exit 1
+repo=$(cd "$(dirname "$0")/../../.." && pwd) || exit 1
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 
@@ -45,13 +45,13 @@ for script in "$repo"/*/project.sh; do
     name=$(basename "$(dirname "$script")")
     work="$tmp/$name"
     mkdir "$work"
-    cp "$script" "$work/project.sh"
+    ln -s "$script" "$work/project.sh"
 
     (
         cd "$work" || exit 1
         export PATH="$tmp/bin:$PATH"
-        bash project.sh compose && bash project.sh composehack \
-            && bash project.sh composehack
+        bash "$PWD/project.sh" compose && bash "$PWD/project.sh" composehack \
+            && bash "$PWD/project.sh" composehack
     ) > "$work.log" 2>&1 || { fail "$name: compose or composehack failed"; cat "$work.log" >&2; }
 
     if [ ! -s "$work/docker-compose.yml" ]; then

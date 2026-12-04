@@ -6,13 +6,13 @@
 # terminal, and each docker call of "./project.sh start", which are made to
 # fail one after the other. If none fails, start exits with 0.
 #
-# Each runs on a copy of project.sh in a temporary folder, with docker and the
+# Each runs on project.sh, linked into a temporary folder, with docker and the
 # other programs it needs replaced by stand-ins, so no container, image or
 # volume is touched.
 #
-# Run from anywhere: bash tests/test_errors.sh
+# Run from anywhere: bash tests/integration/environments/test_errors.sh
 
-repo=$(cd "$(dirname "$0")/.." && pwd) || exit 1
+repo=$(cd "$(dirname "$0")/../../.." && pwd) || exit 1
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 export CALLS="$tmp/calls.log"
@@ -62,7 +62,7 @@ fresh() {
     rm -rf "${tmp:?}/work"
     mkdir "$tmp/work"
     cd "$tmp/work" || exit 1
-    cp "$script" project.sh
+    ln -s "$script" project.sh
     touch Dockerfile README.md
     : > "$CALLS"
 
@@ -88,32 +88,32 @@ for script in "$repo"/*/project.sh; do
     name=$(basename "$(dirname "$script")")
 
     fresh
-    loud "no function" bash project.sh
+    loud "no function" bash "$PWD/project.sh"
     grep -q "^Usage:.*start|clean" "$tmp/err.log" || fail "no function does not print the usage"
-    loud "an unknown function" bash project.sh no-such-function
+    loud "an unknown function" bash "$PWD/project.sh" no-such-function
 
     if grep -q "OSTYPE\" != \"linux-gnu" project.sh; then
-        loud "another system" env OSTYPE=darwin23 bash project.sh start
+        loud "another system" env OSTYPE=darwin23 bash "$PWD/project.sh" start
         [ ! -s "$CALLS" ] || fail "another system still calls docker"
     fi
 
-    loud "start without the Compose plugin" env NO_PLUGIN=1 bash project.sh start
+    loud "start without the Compose plugin" env NO_PLUGIN=1 bash "$PWD/project.sh" start
 
     if grep -q "command -v mate-terminal" project.sh; then
         fresh
         mv "$tmp/bin/mate-terminal" "$tmp/mate-terminal"
         # only a PATH without a real one shows
-        command -v mate-terminal > /dev/null || loud "start without mate-terminal" bash project.sh start
+        command -v mate-terminal > /dev/null || loud "start without mate-terminal" bash "$PWD/project.sh" start
         mv "$tmp/mate-terminal" "$tmp/bin/mate-terminal"
     fi
 
     if grep -q "^makebundles()" project.sh; then
         fresh
-        loud "makebundles without bundles" bash project.sh makebundles
+        loud "makebundles without bundles" bash "$PWD/project.sh" makebundles
     fi
 
     fresh
-    if ! bash project.sh start > "$tmp/out.log" 2>&1 < /dev/null; then
+    if ! bash "$PWD/project.sh" start > "$tmp/out.log" 2>&1 < /dev/null; then
         fail "start exits with an error though nothing failed"
         tail -n 5 "$tmp/out.log" >&2
     fi
@@ -122,7 +122,7 @@ for script in "$repo"/*/project.sh; do
 
     for ((call = 1; call <= calls; call++)); do
         fresh
-        loud "start with docker call $call of $calls failing" env FAIL_AT="$call" bash project.sh start
+        loud "start with docker call $call of $calls failing" env FAIL_AT="$call" bash "$PWD/project.sh" start
         [ "$(wc -l < "$CALLS")" -eq "$call" ] || fail "start goes on after docker call $call of $calls failed"
     done
 done

@@ -2,12 +2,12 @@
 #
 # For every environment, "./project.sh clean" removes nothing unless it is
 # confirmed with yes or called with --force, and nothing at all from another
-# directory. Each runs on a copy of project.sh in a temporary folder, with
+# directory. Each runs on project.sh, linked into a temporary folder, with
 # docker replaced by a stand-in, so no container, image or volume is touched.
 #
-# Run from anywhere: bash tests/test_clean.sh
+# Run from anywhere: bash tests/integration/environments/test_clean.sh
 
-repo=$(cd "$(dirname "$0")/.." && pwd) || exit 1
+repo=$(cd "$(dirname "$0")/../../.." && pwd) || exit 1
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 
@@ -62,38 +62,38 @@ for script in "$repo"/*/project.sh; do
     name=$(basename "$(dirname "$script")")
     mkdir "$tmp/$name"
     cd "$tmp/$name" || exit 1
-    cp "$script" project.sh
+    ln -s "$script" project.sh
     touch Dockerfile README.md
 
     work
-    bash project.sh clean < /dev/null > "$tmp/out.log" 2>&1 && fail "clean without a terminal exits with 0"
+    bash "$PWD/project.sh" clean < /dev/null > "$tmp/out.log" 2>&1 && fail "clean without a terminal exits with 0"
     kept "clean without a terminal"
     grep -qx "./src" "$tmp/out.log" || fail "clean does not list the files"
 
-    (cd "$tmp" && bash "$name/project.sh" clean --force) > /dev/null 2>&1
+    (cd "$tmp" && bash "$tmp/$name/project.sh" clean --force) > /dev/null 2>&1
     kept "clean --force from another directory"
     [ -e "$tmp/bin/docker" ] || { fail "clean --force from another directory removed its files"; break; }
 
     # with a terminal, if script of util-linux can make one
     if script -qec true /dev/null < /dev/null > /dev/null 2>&1; then
-        echo y | script -qec "bash project.sh clean" /dev/null > /dev/null 2>&1
+        echo y | script -qec "bash '$PWD/project.sh' clean" /dev/null > /dev/null 2>&1
         kept "clean answered with y"
-        echo yes | script -qec "bash project.sh clean" /dev/null > /dev/null 2>&1
+        echo yes | script -qec "bash '$PWD/project.sh' clean" /dev/null > /dev/null 2>&1
         removed "clean answered with yes"
     fi
 
     work
-    bash project.sh clean --force > /dev/null 2>&1 < /dev/null
+    bash "$PWD/project.sh" clean --force > /dev/null 2>&1 < /dev/null
     removed "clean --force"
 
     work
     rm docker-compose.yml
-    bash project.sh clean --force > /dev/null 2>&1 < /dev/null || fail "clean --force without docker-compose.yml fails"
+    bash "$PWD/project.sh" clean --force > /dev/null 2>&1 < /dev/null || fail "clean --force without docker-compose.yml fails"
     [ ! -e src ] || fail "clean --force without docker-compose.yml left files"
     [ ! -s "$CALLS" ] || fail "clean --force without docker-compose.yml called docker"
 
     work
-    DOWN_FAILS=1 bash project.sh clean --force > /dev/null 2>&1 < /dev/null && fail "clean --force exits with 0 though docker failed"
+    DOWN_FAILS=1 bash "$PWD/project.sh" clean --force > /dev/null 2>&1 < /dev/null && fail "clean --force exits with 0 though docker failed"
     [ -e src/main.c ] || fail "clean --force removed files though docker failed"
 done
 

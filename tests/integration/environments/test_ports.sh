@@ -5,12 +5,12 @@
 # docker-compose.yml keeps them for later calls, the default ports stay as
 # they are, and a bad PORT_BASE or a second, different one is an error.
 #
-# Each runs on a copy of project.sh in a temporary folder, with docker replaced
+# Each runs on project.sh, linked into a temporary folder, with docker replaced
 # by a stand-in, so no container, image or volume is touched.
 #
-# Run from anywhere: bash tests/test_ports.sh
+# Run from anywhere: bash tests/integration/environments/test_ports.sh
 
-repo=$(cd "$(dirname "$0")/.." && pwd) || exit 1
+repo=$(cd "$(dirname "$0")/../../.." && pwd) || exit 1
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 unset PORT_BASE
@@ -40,7 +40,7 @@ fresh() {
     rm -rf "${tmp:?}/work"
     mkdir "$tmp/work"
     cd "$tmp/work" || exit 1
-    cp "$script" project.sh
+    ln -s "$script" project.sh
 
 }
 
@@ -64,19 +64,24 @@ for script in "$repo"/*/project.sh; do
     name=$(basename "$(dirname "$script")")
 
     fresh
-    bash project.sh compose || fail "compose fails"
+    bash "$PWD/project.sh" compose || fail "compose fails"
     default=$(published)
     table=$(grep "^| .*http://localhost" "$(dirname "$script")/README.md" | urls)
     [ "$default" = "$table" ] || fail "publishes $default, the README says $table"
     number=$(wc -w <<< "$default")
 
     fresh
-    PORT_BASE=9000 bash project.sh compose || fail "compose with PORT_BASE fails"
+    PORT_BASE=9000 bash "$PWD/project.sh" compose || fail "compose with PORT_BASE fails"
     wanted=$(seq 9000 $((8999 + number)) | paste -sd' ')
     [ "$(published)" = "$wanted" ] || fail "PORT_BASE=9000 publishes $(published), expected $wanted"
     # what start prints, for the ports that docker-compose.yml keeps
-    message=$(bash -c '. <(sed "/^if ! declare -F/,\$d" project.sh); ports
-        eval "$(grep -E "^ *echo \"(Site|WordPress): " project.sh)"' | urls)
+    # (a script of its own, not bash -c, which has no BASH_SOURCE for kcov)
+    sed "/^if ! declare -F/,\$d" project.sh > functions.sh
+    {
+        echo '. ./functions.sh; ports'
+        grep -E '^ *echo "(Site|WordPress): ' project.sh
+    } > print-ports.sh
+    message=$(bash print-ports.sh | urls)
     [ "$message" = "$wanted" ] || fail "start prints the ports $message, expected $wanted"
     for url in $(grep -oE 'http://localhost[^ "]*' docker-compose.yml | urls); do
         [[ " $wanted " == *" $url "* ]] || fail "docker-compose.yml still has a URL with port $url"
@@ -87,13 +92,13 @@ for script in "$repo"/*/project.sh; do
         grep -q "content: Listen 9000" docker-compose.yml || fail "Apache does not listen on port 9000"
     fi
 
-    PORT_BASE=9000 bash project.sh compose || fail "the same PORT_BASE again fails"
-    PORT_BASE=9100 bash project.sh compose 2> /dev/null && fail "another PORT_BASE exits with 0"
+    PORT_BASE=9000 bash "$PWD/project.sh" compose || fail "the same PORT_BASE again fails"
+    PORT_BASE=9100 bash "$PWD/project.sh" compose 2> /dev/null && fail "another PORT_BASE exits with 0"
     [ "$(published)" = "$wanted" ] || fail "another PORT_BASE changes docker-compose.yml"
 
     for bad in 0 80 abc 1e4 09000 -1 65535 70000 99999 "9000 "; do
         fresh
-        PORT_BASE=$bad bash project.sh compose > /dev/null 2> err.log && fail "PORT_BASE='$bad' exits with 0"
+        PORT_BASE=$bad bash "$PWD/project.sh" compose > /dev/null 2> err.log && fail "PORT_BASE='$bad' exits with 0"
         [ -s err.log ] || fail "PORT_BASE='$bad' prints nothing on stderr"
         [ ! -e docker-compose.yml ] || fail "PORT_BASE='$bad' writes docker-compose.yml"
     done
