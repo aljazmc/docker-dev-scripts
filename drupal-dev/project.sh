@@ -101,7 +101,7 @@ compose() {
 ${PORT_BASE:+## PORT_BASE=$PORT_BASE
 }services:
     database:
-        image: mariadb:11.8.9-ubi
+        image: mariadb:13.1.2-ubi
         volumes:
             - db_data:/var/lib/mysql
         environment:
@@ -221,18 +221,19 @@ start() {
         ## composer create-project needs an empty directory
         rm -rf drupal
         docker compose run --rm --no-deps drupal composer create-project \
-            --no-install --no-interaction drupal/recommended-project drupal 11.4.14
+            --no-install --no-interaction drupal/recommended-project drupal 11.5.0
         cp -a drupal/. .
         rm -rf drupal
 
         mkdir -p web/{modules,themes}/custom
 
-        ## the project asks for any ^11.4 of these
+        ## the project asks for any ^11.5 of these
         docker compose run --rm --no-deps drupal composer require --no-update \
-            drupal/core-composer-scaffold:11.4.14 \
-            drupal/core-project-message:11.4.14 \
-            drupal/core-recipe-unpack:11.4.14 \
-            drupal/core-recommended:11.4.14
+            drupal/core-composer-scaffold:11.5.0 \
+            drupal/core-project-message:11.5.0 \
+            drupal/core-recipe-unpack:11.5.0 \
+            drupal/core-recommended:11.5.0
+        ## Drush 13 needs Drupal 11; move to Drupal 12 together with Drush 15, once it is stable
         docker compose run --rm --no-deps drupal composer require drush/drush:13.8.1
         docker compose run --rm --no-deps drupal composer config \
             allow-plugins.dealerdirect/phpcodesniffer-composer-installer true

@@ -1,9 +1,9 @@
-FROM drupal:11.4.14-php8.5-apache-trixie
+FROM drupal:11.5.0-php8.5-apache-trixie
 
 SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 
 ARG DEBIAN_FRONTEND=noninteractive \
-    SNAPSHOT=20261130T000000Z
+    SNAPSHOT=20261212T000000Z
 
 RUN <<'END'
 ## drush uses the mysql client for site:install and the sql:* commands

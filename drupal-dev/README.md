@@ -16,6 +16,8 @@ Dockerized development environment for the [Drupal](https://www.drupal.org) cont
 | Drupal     | http://localhost      | `<name>` / `<name>` |
 | phpMyAdmin | http://localhost:8080 | `root` / `<name>`   |
 
+Log in at `/user/login`: until you choose another front page, Drupal shows visitors *Access denied*.
+
 To run it next to another environment, choose other ports with `PORT_BASE=9000 ./project.sh start`: the site on 9000 and phpMyAdmin on 9001. `docker-compose.yml` keeps them, so you need `PORT_BASE` only the first time.
 
 On the first run (no `composer.json` yet) `./project.sh start` generates:
