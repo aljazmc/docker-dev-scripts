@@ -3,7 +3,7 @@ FROM debian:13.8
 SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 
 ARG DEBIAN_FRONTEND=noninteractive \
-    SNAPSHOT=20261130T000000Z \
+    SNAPSHOT=20261212T000000Z \
     USER=ocaml
 
 ENV LANG=C \

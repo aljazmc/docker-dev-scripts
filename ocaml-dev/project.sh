@@ -38,7 +38,7 @@ NVIDIA=${NVIDIA_GPU:+${NVIDIA_TOOLKIT:+yes}}
 USER=ocaml
 
 ## every opam package as of this commit of opam-repository
-OPAM_REPOSITORY=8539128dde7dc72720a0031cf7cc5ff5c5eb0bae
+OPAM_REPOSITORY=52953e515f60b01c6662df718c2c29ab42ad97c4
 
 ## Functions
 
