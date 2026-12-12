@@ -56,7 +56,7 @@ The `README.md` of each environment has its URLs, passwords and other commands.
 | [django-dev](django-dev/) | Django, PostgreSQL, Adminer | creates a project and serves it |
 | [drupal-dev](drupal-dev/) | Drupal 11, MariaDB, phpMyAdmin | installs Drupal with Composer and Drush |
 | [joomla-dev](joomla-dev/) | Joomla, MariaDB, phpMyAdmin | installs Joomla, PHPUnit and PHP_CodeSniffer |
-| [lamp-dev](lamp-dev/) | Apache, PHP 8.4, MariaDB, phpMyAdmin | creates a PHP project and serves it |
+| [lamp-dev](lamp-dev/) | Apache, PHP 8.6, MariaDB, phpMyAdmin | creates a PHP project and serves it |
 | [laravel-dev](laravel-dev/) | Laravel, MariaDB, phpMyAdmin, Node.js | creates a project, builds its assets and serves it |
 | [wordpress-dev](wordpress-dev/) | WordPress, MariaDB, phpMyAdmin, Node.js | installs WordPress for developing themes |
 
