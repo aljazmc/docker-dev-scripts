@@ -3,7 +3,7 @@ FROM debian:13.8
 SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 
 ARG DEBIAN_FRONTEND=noninteractive \
-    SNAPSHOT=20261130T000000Z \
+    SNAPSHOT=20261212T000000Z \
     USER=heaps
 
 ENV LANG=C \
@@ -109,8 +109,8 @@ mv /opt/hashlink/$hlRelease-darwin-cmake /opt/hashlink/macos
 rm -rf /opt/hashlink/macos/include
 rm -rf /usr/src/hashlink
 
-curl -fsSL https://download.blender.org/release/Blender5.2/blender-5.2.3-linux-x64.tar.xz | tar -xJ -C /opt
-mv /opt/blender-5.2.3-linux-x64 /opt/blender
+curl -fsSL https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz | tar -xJ -C /opt
+mv /opt/blender-5.3.1-linux-x64 /opt/blender
 
 apt-get purge --auto-remove ${buildDeps[@]} -y
 apt-get dist-clean
