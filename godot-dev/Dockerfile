@@ -3,7 +3,7 @@ FROM debian:13.8
 SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 
 ARG DEBIAN_FRONTEND=noninteractive \
-    SNAPSHOT=20261130T000000Z \
+    SNAPSHOT=20261212T000000Z \
     USER=godot
 
 ENV LANG=C \
@@ -75,26 +75,26 @@ USER $USER
 WORKDIR /home/$USER
 
 RUN <<EOF
-wget https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz
+wget https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.101/dotnet-sdk-11.0.101-linux-x64.tar.gz
 sudo mkdir -p /usr/share/dotnet
-sudo tar -xzf dotnet-sdk-10.0.404-linux-x64.tar.gz -C /usr/share/dotnet
-rm dotnet-sdk-10.0.404-linux-x64.tar.gz
+sudo tar -xzf dotnet-sdk-11.0.101-linux-x64.tar.gz -C /usr/share/dotnet
+rm dotnet-sdk-11.0.101-linux-x64.tar.gz
 sudo ln -s /usr/share/dotnet/dotnet /usr/bin/dotnet
-wget "https://downloads.godotengine.org/?version=4.7.2&flavor=stable&slug=mono_linux_x86_64.zip&platform=linux.64"
-unzip "index.html?version=4.7.2&flavor=stable&slug=mono_linux_x86_64.zip&platform=linux.64"
-sudo mv Godot_v4.7.2-stable_mono_linux_x86_64 /opt/godot
-wget https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_mono_export_templates.tpz
-unzip Godot_v4.7.2-stable_mono_export_templates.tpz \
+wget "https://downloads.godotengine.org/?version=4.8&flavor=stable&slug=mono_linux_x86_64.zip&platform=linux.64"
+unzip "index.html?version=4.8&flavor=stable&slug=mono_linux_x86_64.zip&platform=linux.64"
+sudo mv Godot_v4.8-stable_mono_linux_x86_64 /opt/godot
+wget https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_mono_export_templates.tpz
+unzip Godot_v4.8-stable_mono_export_templates.tpz \
     "templates/version.txt" \
     "templates/linux_*.x86_64" \
     "templates/windows_*_x86_64*.exe" \
     "templates/macos.zip"
-rm Godot_v4.7.2-stable_mono_export_templates.tpz
+rm Godot_v4.8-stable_mono_export_templates.tpz
 sudo mv templates /opt/godot/templates
-wget https://download.blender.org/release/Blender5.2/blender-5.2.3-linux-x64.tar.xz
-tar -xJf blender-5.2.3-linux-x64.tar.xz
-rm blender-5.2.3-linux-x64.tar.xz
-sudo mv blender-5.2.3-linux-x64 /opt/blender
+wget https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz
+tar -xJf blender-5.3.1-linux-x64.tar.xz
+rm blender-5.3.1-linux-x64.tar.xz
+sudo mv blender-5.3.1-linux-x64 /opt/blender
 EOF
 
 CMD [ "bash" ]

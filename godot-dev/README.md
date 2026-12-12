@@ -1,6 +1,6 @@
 # godot-dev
 
-Dockerized development environment for [Godot](https://godotengine.org) 4.7 with C# (.NET 10).
+Dockerized development environment for [Godot](https://godotengine.org) 4.8 with C# (.NET 11).
 
 ## Usage
 
@@ -36,7 +36,7 @@ Each bundle contains a self-contained .NET runtime (`data_<name>_*` folder), so 
 
 ## Image
 
-Based on `debian:13.8` with the .NET 10 SDK, Godot 4.7 (.NET build) and its export templates in `/opt/godot`, Blender in `/opt/blender` for importing `.blend` files, NSIS for the self-extracting Windows bundle and xorriso for the macOS disk image.
+Based on `debian:13.8` with the .NET 11 SDK, Godot 4.8 (.NET build) and its export templates in `/opt/godot`, Blender in `/opt/blender` for importing `.blend` files, NSIS for the self-extracting Windows bundle and xorriso for the macOS disk image.
 
 A shell in the container, with this directory as the home directory:
 
@@ -78,7 +78,7 @@ Keep `data_<name>_linuxbsd_x86_64` next to `<name>.x86_64`.
 
 Requirements:
 
-- x86_64 GNU/Linux with glibc 2.28 or newer (any distro supported by .NET 10, e.g. Debian 13, Ubuntu 22.04, Fedora 43, RHEL 8)
+- x86_64 GNU/Linux with glibc 2.28 or newer (any distro supported by .NET 11, e.g. Debian 13, Ubuntu 22.04, Fedora 44, RHEL 8)
 - X11 (libX11, libXcursor, libXext, libXi, libXinerama, libXrandr, libXrender, libxkbcommon) or Wayland (libwayland-client, libwayland-cursor, libwayland-egl, libdecor) session
 - Vulkan driver (libvulkan1 + Mesa/vendor driver). Without Vulkan, Godot falls back to OpenGL 3.3 (libGL/libEGL).
 - optional: libpulse or libasound for audio, libfontconfig for system fonts, libdbus, libudev for gamepads
@@ -100,7 +100,7 @@ Double-click `<name>-macos.zip` in Finder and start `<name>.app`. It is a univer
 
 Requirements:
 
-- macOS 15 or newer. That is the oldest version .NET 10 supports; Godot itself needs macOS 11 on Intel and 13 on Apple Silicon.
+- macOS 15 or newer. That is the oldest version .NET 11 supports; Godot itself needs macOS 11 on Intel and 13 on Apple Silicon.
 
 The app is only ad-hoc signed and not notarized, so macOS blocks the first start. Allow it in *System Settings* → *Privacy & Security* → *Open Anyway*, or remove the quarantine flag:
 

@@ -50,7 +50,7 @@ The `README.md` of each environment has its URLs, passwords and other commands.
 | [reactnative-dev](reactnative-dev/) | React Native for Android | builds an app and runs it in the emulator |
 | **Games** | | |
 | [bevy-dev](bevy-dev/) | Bevy, Rust | builds and runs a game |
-| [godot-dev](godot-dev/) | Godot 4.7, C# | builds and runs a game |
+| [godot-dev](godot-dev/) | Godot 4.8, C# | builds and runs a game |
 | [heaps-dev](heaps-dev/) | Heaps, Haxe, HashLink | builds and runs a game |
 | **Web** | | |
 | [django-dev](django-dev/) | Django, PostgreSQL, Adminer | creates a project and serves it |

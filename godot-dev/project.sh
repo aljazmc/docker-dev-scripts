@@ -147,7 +147,7 @@ config_version=5
 
 config/name="$PROJECT_NAME"
 run/main_scene="res://main.tscn"
-config/features=PackedStringArray("4.7", "C#")
+config/features=PackedStringArray("4.8", "C#")
 
 [display]
 
@@ -164,9 +164,9 @@ EOF
 
     if [[ ! -f $PROJECT_NAME.csproj ]]; then
         cat << EOF > "$PROJECT_NAME.csproj"
-<Project Sdk="Godot.NET.Sdk/4.7.2">
+<Project Sdk="Godot.NET.Sdk/4.8.0">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
 </Project>
@@ -217,8 +217,8 @@ public partial class Hello : Label
 EOF
     fi
 
-    docker compose run --rm godot sh -c "Godot_v4.7.2-stable_mono_linux.x86_64 --headless --build-solutions --quit"
-    docker compose run --rm godot sh -c "Godot_v4.7.2-stable_mono_linux.x86_64"
+    docker compose run --rm godot sh -c "Godot_v4.8-stable_mono_linux.x86_64 --headless --build-solutions --quit"
+    docker compose run --rm godot sh -c "Godot_v4.8-stable_mono_linux.x86_64"
     docker compose run --rm godot sh -c "printenv"
 
 }
@@ -298,7 +298,7 @@ EOF
 
     mkdir -p dist .local/share/godot/export_templates
     touch dist/.gdignore
-    ln -sfn /opt/godot/templates .local/share/godot/export_templates/4.7.2.stable.mono
+    ln -sfn /opt/godot/templates .local/share/godot/export_templates/4.8.stable.mono
 
 }
 
@@ -308,7 +308,7 @@ bundleforlinux() {
     rm -rf dist/linux "dist/$PROJECT_NAME-linux-x86_64.tar.gz"
     mkdir -p "dist/linux/$PROJECT_NAME"
 
-    docker compose run --rm godot sh -c "Godot_v4.7.2-stable_mono_linux.x86_64 --headless --export-release Linux dist/linux/$PROJECT_NAME/$PROJECT_NAME.x86_64"
+    docker compose run --rm godot sh -c "Godot_v4.8-stable_mono_linux.x86_64 --headless --export-release Linux dist/linux/$PROJECT_NAME/$PROJECT_NAME.x86_64"
 
     tar -czf "dist/$PROJECT_NAME-linux-x86_64.tar.gz" -C dist/linux "$PROJECT_NAME"
 
@@ -321,7 +321,7 @@ bundleforwindows() {
     mkdir -p "dist/windows/$PROJECT_NAME"
 
     docker compose run --rm godot sh -c " \
-        Godot_v4.7.2-stable_mono_linux.x86_64 --headless --export-release Windows dist/windows/$PROJECT_NAME/$PROJECT_NAME.exe \
+        Godot_v4.8-stable_mono_linux.x86_64 --headless --export-release Windows dist/windows/$PROJECT_NAME/$PROJECT_NAME.exe \
         && cd dist/windows \
         && zip -qr ../$PROJECT_NAME-windows-x86_64.zip $PROJECT_NAME"
 
@@ -332,7 +332,7 @@ bundleformac() {
     exportsetup
     rm -f "dist/$PROJECT_NAME-macos.zip"
 
-    docker compose run --rm godot sh -c "Godot_v4.7.2-stable_mono_linux.x86_64 --headless --export-release macOS dist/$PROJECT_NAME-macos.zip"
+    docker compose run --rm godot sh -c "Godot_v4.8-stable_mono_linux.x86_64 --headless --export-release macOS dist/$PROJECT_NAME-macos.zip"
 
 }
 
