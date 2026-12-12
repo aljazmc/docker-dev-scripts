@@ -1,6 +1,6 @@
 # wordpress-dev
 
-Dockerized development environment for [WordPress](https://wordpress.org) themes and plugins, with MariaDB, PHP 8.4, Node.js and the WordPress coding standards.
+Dockerized development environment for [WordPress](https://wordpress.org) themes and plugins, with MariaDB, PHP 8.6, Node.js and the WordPress coding standards.
 
 ## Usage
 
@@ -38,7 +38,7 @@ docker compose run --rm node yarn add -D sass
 docker compose run --rm wpcli wp plugin list
 ```
 
-`PHP_VERSION` in `project.sh` sets the PHP version of all PHP images (`wordpress:php8.4-apache`, `wordpress:cli-php8.4`, `php:8.4-fpm-alpine`) and of Composer's dependency resolution.
+`PHP_VERSION` in `project.sh` sets the PHP version of all PHP images (`wordpress:php8.6-apache`, `wordpress:cli-php8.6`) and of Composer's dependency resolution.
 
 On GNU/Linux the containers that write to this directory run with your user and group id, so the files they create are owned by you.
 
