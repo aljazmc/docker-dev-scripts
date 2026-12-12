@@ -1,261 +1,142 @@
 # docker-dev-scripts
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Docker](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
-[![Debian 13.8](https://img.shields.io/badge/Debian-13.8-a81d33?logo=debian&logoColor=white)](https://www.debian.org/)
-[![Bash](https://img.shields.io/badge/Bash-project.sh-4eaa25?logo=gnubash&logoColor=white)](https://www.gnu.org/software/bash/)
+[![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![Environments](https://img.shields.io/badge/environments-19-0a7bbb)](#environments)
-[![ShellCheck](https://img.shields.io/badge/ShellCheck-checked-4eaa25?logo=gnubash&logoColor=white)](https://www.shellcheck.net/)
-[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](CONTRIBUTING.md#commits)
 
-Development environments in Docker that start with one command: 19 for
-languages, mobile apps, games and the web. Nothing but Docker needs to be
-installed on the host. The monitoring labs are in `docker-lab-scripts`.
-
-Each environment has its own directory. `./project.sh start` sets it up and
-runs it, `./project.sh clean` removes it.
-
-**Contents:** [Features](#features) · [Quick start](#quick-start) ·
-[Requirements](#requirements) · [Environments](#environments) ·
-[Ports](#ports) · [Structure](#structure) ·
-[Troubleshooting](#troubleshooting) ·
-[Continuous integration](#continuous-integration) ·
-[Contributing](#contributing) · [License](#license)
-
-## Features
-
-- **Fully automated setup.** `./project.sh start` builds or pulls the
-  images, generates `docker-compose.yml` and a working example project,
-  installs the dependencies and runs it.
-- **Nothing overwritten.** Existing project files are kept, so you can
-  develop your own project in place of the example and run
-  `./project.sh start` again.
-- **Files owned by you.** On GNU/Linux the containers that write to your
-  directory run with your user and group id, so you can edit and delete what
-  they create.
-- **Simple cleanup.** `./project.sh clean` lists the files it is about to
-  remove and asks first.
-- **GPU, display and sound.** The graphical environments use the host's GPU
-  (Intel, AMD, NVIDIA), X server and PipeWire/PulseAudio.
+**Development environments in Docker, one command each.** Pick one of 19, for
+languages, mobile apps, games and the web. `./project.sh start` builds it,
+generates a working example and runs it. Your system needs nothing but Docker.
 
 ## Quick start
 
 ```sh
 git clone https://github.com/aljazmc/docker-dev-scripts.git
 cd docker-dev-scripts/node-dev   # or any other environment
-./project.sh start               # set it up and run it
-./project.sh clean               # remove it, your own files in it too
+./project.sh start
 ```
 
-Each environment's `README.md` lists its URLs, credentials and further
-commands.
+Then put your own project in place of the example, and run `./project.sh start`
+again: it keeps the files that exist. On GNU/Linux, all of them belong to you, not
+to root.
 
 ## Requirements
 
-- **GNU/Linux with bash.** The environments are developed and tested on it.
-  `android-dev`, `bevy-dev`, `godot-dev`, `heaps-dev`, `ocaml-dev` and
-  `reactnative-dev` require it; the others need only bash and Docker.
-- **[Docker](https://docs.docker.com/engine/install/)** with the Compose
-  plugin, installed and running.
-- **`/dev/kvm` and `mate-terminal`**, only for `android-dev` and
-  `reactnative-dev`: their emulator needs hardware virtualization.
+| You need | For |
+| --- | --- |
+| Bash and [Docker](https://docs.docker.com/engine/install/) with the [Compose plugin](https://docs.docker.com/compose/install/linux/) | every environment |
+| GNU/Linux with glibc | the mobile and game environments, and `ocaml-dev` |
+| An X server | `bevy-dev`, `godot-dev`, `heaps-dev`, `android-dev` and `reactnative-dev`, which open windows |
+| `/dev/kvm` and `mate-terminal` | `android-dev` and `reactnative-dev`, for the emulator |
 
 ## Environments
 
-### Languages
+The `README.md` of each environment has its URLs, passwords and other commands.
 
-| Environment | Stack | `./project.sh start` |
+| Environment | What's inside | What `start` does |
 | --- | --- | --- |
+| **Languages** | | |
 | [gcc-dev](gcc-dev/) | C with GCC | compiles and runs `main.c` |
 | [go-dev](go-dev/) | Go | builds and runs `main.go` |
-| [haskell-dev](haskell-dev/) | Haskell with Stack | compiles and runs `helloworld.hs` |
+| [haskell-dev](haskell-dev/) | Haskell, Stack | compiles and runs `helloworld.hs` |
 | [java-dev](java-dev/) | Java (OpenJDK) | compiles and runs `HelloWorld.java` |
-| [node-dev](node-dev/) | Node.js with Yarn | creates `package.json` or installs its dependencies |
-| [ocaml-dev](ocaml-dev/) | OCaml with opam and Dune | sets up opam, builds and runs a Dune project |
+| [node-dev](node-dev/) | Node.js, Yarn | creates `package.json`, or installs its packages |
+| [ocaml-dev](ocaml-dev/) | OCaml, opam, Dune | builds and runs a Dune project |
 | [python-dev](python-dev/) | Python | compiles and runs `hello.py` |
-| [rust-dev](rust-dev/) | Rust | installs the stable toolchain, compiles and runs `hello.rs` |
+| [rust-dev](rust-dev/) | Rust | compiles and runs `hello.rs` |
+| **Mobile** | | |
+| [android-dev](android-dev/) | Kotlin, Jetpack Compose | builds an app and runs it in the emulator |
+| [reactnative-dev](reactnative-dev/) | React Native for Android | builds an app and runs it in the emulator |
+| **Games** | | |
+| [bevy-dev](bevy-dev/) | Bevy, Rust | builds and runs a game |
+| [godot-dev](godot-dev/) | Godot 4.7, C# | builds and runs a game |
+| [heaps-dev](heaps-dev/) | Heaps, Haxe, HashLink | builds and runs a game |
+| **Web** | | |
+| [django-dev](django-dev/) | Django, PostgreSQL, Adminer | creates a project and serves it |
+| [drupal-dev](drupal-dev/) | Drupal 11, MariaDB, phpMyAdmin | installs Drupal with Composer and Drush |
+| [joomla-dev](joomla-dev/) | Joomla, MariaDB, phpMyAdmin | installs Joomla, PHPUnit and PHP_CodeSniffer |
+| [lamp-dev](lamp-dev/) | Apache, PHP 8.4, MariaDB, phpMyAdmin | creates a PHP project and serves it |
+| [laravel-dev](laravel-dev/) | Laravel, MariaDB, phpMyAdmin, Node.js | creates a project, builds its assets and serves it |
+| [wordpress-dev](wordpress-dev/) | WordPress, MariaDB, phpMyAdmin, Node.js | installs WordPress for developing themes |
 
-### Mobile
+Looking for monitoring with Zabbix, Prometheus and others? It has moved to
+[docker-lab-scripts](https://github.com/aljazmc/docker-lab-scripts).
 
-| Environment | Stack | `./project.sh start` |
-| --- | --- | --- |
-| [android-dev](android-dev/) | Android, Kotlin and Jetpack Compose | downloads the SDK, builds the app and runs it in the emulator |
-| [reactnative-dev](reactnative-dev/) | React Native for Android | downloads the SDK, creates the app and runs it in the emulator |
+## Usage
 
-### Games
+Run the commands in the directory of the environment.
 
-| Environment | Stack | `./project.sh start` |
-| --- | --- | --- |
-| [bevy-dev](bevy-dev/) | Bevy (Rust) | builds and runs a game; bundles for Linux and Windows |
-| [godot-dev](godot-dev/) | Godot 4.7 with C# | builds and runs a game; bundles for Linux, Windows and macOS |
-| [heaps-dev](heaps-dev/) | Heaps on HashLink (Haxe) | builds and runs a game; bundles for Linux, Windows and macOS |
-
-### Web
-
-| Environment | Stack | `./project.sh start` |
-| --- | --- | --- |
-| [django-dev](django-dev/) | Django, PostgreSQL, Adminer | generates a project, migrates, starts the server |
-| [drupal-dev](drupal-dev/) | Drupal 11, MariaDB, phpMyAdmin | generates a Composer project, installs Drupal with Drush |
-| [joomla-dev](joomla-dev/) | Joomla, MariaDB, phpMyAdmin | installs Joomla, adds PHPUnit and PHP_CodeSniffer |
-| [lamp-dev](lamp-dev/) | Apache, MariaDB, PHP 8.4, phpMyAdmin | generates a tested PHP project, starts the services |
-| [laravel-dev](laravel-dev/) | Laravel, MariaDB, phpMyAdmin, Node.js | generates a project, migrates, builds the assets |
-| [wordpress-dev](wordpress-dev/) | WordPress, MariaDB, PHP 8.4, Node.js, phpMyAdmin | sets up theme development, installs WordPress |
-
-## Ports
-
-The web environments publish their services on `localhost`:
-
-| Service | Port |
+| Command | What it does |
 | --- | --- |
-| Site | 80 (`django-dev`: 8000) |
-| phpMyAdmin or Adminer | 8080 |
-
-As they share these ports, only one of them runs at a time. To run another one
-next to it, give it ports of its own, in a row from `PORT_BASE` on:
-
-```sh
-PORT_BASE=9000 ./project.sh start   # 9000, 9001 and so on
-```
-
-## Structure
-
-Each environment directory contains:
-
-- `project.sh`: generates `docker-compose.yml` and the project files, then
-  starts the environment. Its argument is the function to run: `start` and
-  `clean` everywhere, and others such as `bundleforlinux` or `autoload` where
-  the environment's `README.md` mentions them.
-- `Dockerfile`: builds the development image, mostly from `debian:13.8`.
-  `joomla-dev` and `wordpress-dev` have none, as they use prebuilt images
-  only.
-- `README.md`: describes what `start` does, the generated files, the services
-  and the license of the main project.
-
-Everything else in an environment directory is generated and ignored by git.
+| `./project.sh start` | sets up the environment and runs it |
+| `./project.sh clean` | removes it, after asking |
+| `./project.sh makebundles` | packs a game for Linux and Windows, and with Godot and Heaps for macOS |
+| `./project.sh autoload` | rebuilds Composer's autoloader in `joomla-dev`, `lamp-dev` and `wordpress-dev` |
 
 > [!CAUTION]
-> `./project.sh clean` removes **your own files too**. It is meant for
-> developing `project.sh` itself, so change it before you develop a project of
-> your own in an environment. It removes:
->
-> - all files in the environment directory except `Dockerfile`, `project.sh`
->   and `README.md`
-> - the environment's containers, networks, volumes (with the databases) and
->   images, with `docker compose down -v --rmi all --remove-orphans`
->
-> It lists the files and asks first; `./project.sh clean --force` does not ask.
-> Other Docker projects keep their containers and volumes, but images they
-> share with the environment are removed as well.
-
-## Troubleshooting
-
-### Starting
-
-**`Compose plugin is not installed`, or `docker: unknown command: docker compose`.**
-Install the [Compose plugin](https://docs.docker.com/compose/install/linux/)
-and check it with `docker compose version`. The old `docker-compose` command
-is not enough.
-
-**`permission denied while trying to connect to the docker API`.** Your user
-may not use Docker. Add it to the `docker` group and log in again, see
-[Docker's post-installation steps](https://docs.docker.com/engine/install/linux-postinstall/).
-
-**`failed to connect to the docker API`.** Docker is not running. Start it,
-e.g. with `sudo systemctl start docker`.
-
-**`Usage: ./project.sh {start|clean}`.** The function is missing or
-misspelled. The usage lists the ones of the environment.
-
-**`start` stopped halfway.** It ends at the first error, which is the last
-message. Solve that and run `./project.sh start` again. It keeps existing
-files, so some steps of the first run may be left out, e.g. the packages that
-are installed along with a new `composer.json`, or the SDK once
-`sdk/cmdline-tools/latest` exists. Remove those files, or everything with
-`./project.sh clean`, to run the steps again.
-
-**Building the image takes long, or fails while it downloads packages.** The
-Debian packages come from [snapshot.debian.org](https://snapshot.debian.org/),
-which is slower than the usual mirrors. Downloads are tried again up to ten
-times; run `./project.sh start` once more if that is not enough.
-
-**A Debian package is outdated.** All of them are as of the day in `SNAPSHOT`
-in the `Dockerfile`, security updates included. Raise the day there and
-rebuild the image with `docker compose build`.
+> `./project.sh clean` removes **your own files and databases too**: everything in
+> the directory of the environment except `project.sh`, `Dockerfile` and `README.md`,
+> and its containers, volumes and images. It lists the files and asks first, unless
+> you add `--force`. Images that other projects share, such as `mariadb`, go as
+> well; Docker downloads them again when needed.
 
 ### Ports
 
-**`Bind for 0.0.0.0:80 failed: port is already allocated`.** Another
-environment or program uses the port. Stop the other environment with
-`docker compose stop` in its directory, or start this one on ports of its own:
+The web environments serve the site on http://localhost (Django on port 8000) and
+phpMyAdmin or Adminer on http://localhost:8080.
+
+They all share these ports, so run one at a time, or give the next one ports of
+its own, in a row from `PORT_BASE` on:
 
 ```sh
-PORT_BASE=9000 ./project.sh start
+PORT_BASE=9000 ./project.sh start   # the site on 9000, phpMyAdmin on 9001
 ```
 
-**`PORT_BASE must be a number from 1024 to 65534`.** Choose a number in that
-range.
+`docker-compose.yml` remembers the ports, so you need `PORT_BASE` only the first
+time.
 
-**`docker-compose.yml was made with the default ports, not with PORT_BASE=9000`**
-(or with another `PORT_BASE`). The ports are set when `docker-compose.yml` is
-generated. Leave `PORT_BASE` out to go on with the ones it has.
-`./project.sh clean` lets you start over with others, but removes your files
-and databases too.
+## How it works
 
-### Cleaning
+An environment is a directory with up to three files. Git ignores the rest.
 
-**`clean removes the files of the current directory, so run it in the one of project.sh`.**
-Change to the directory of the environment first; nothing was removed.
+| File | Purpose |
+| --- | --- |
+| `project.sh` | writes `docker-compose.yml` and the example, installs what they need and runs it |
+| `Dockerfile` | builds the image; `joomla-dev` and `wordpress-dev` use ready-made ones |
+| `README.md` | describes the environment |
 
-**`Nothing removed: run ./project.sh clean --force`.** Without a terminal, as
-in a script, `clean` can't ask you. `--force` removes everything without
-asking.
+Versions are pinned, so an environment builds the same way next month. Debian
+packages come from [snapshot.debian.org](https://snapshot.debian.org/), as of the
+day in `SNAPSHOT` in the `Dockerfile`. To update them, set a later day and run
+`docker compose build`.
 
-**An image of another project is gone after `clean`.** It removes all images
-the environment uses, also shared ones such as `mariadb` or `wordpress`.
-Docker pulls them again when they are needed, but images you built yourself
-have to be built again.
+## Troubleshooting
 
-### Graphics, sound and the emulator
+`start` stops at the first error, so the last message is the one to solve. Then
+run `./project.sh start` again.
 
-**`services.bevy.devices must be a array`** (or `godot`, `heaps`, `ocaml`).
-`docker-compose.yml` comes from an older `project.sh`, on a host without
-`/dev/dri` and `/dev/snd`, such as many virtual machines and servers. Remove
-`docker-compose.yml` and run `./project.sh start` again. A window still needs
-an X server.
+| What you see | What to do |
+| --- | --- |
+| `Compose plugin is not installed` or `unknown command: docker compose` | Install the [Compose plugin](https://docs.docker.com/compose/install/linux/). The old `docker-compose` is not enough. |
+| `permission denied while trying to connect to the docker API` | Add yourself to the `docker` group and log in again, see [Docker's guide](https://docs.docker.com/engine/install/linux-postinstall/). |
+| `failed to connect to the docker API` | Start Docker, such as with `sudo systemctl start docker`. |
+| `port is already allocated` | Stop what uses the port, or choose others with `PORT_BASE`, see [Ports](#ports). |
+| `PORT_BASE must be a number from 1024 to 65534` | Choose a number in that range. |
+| `docker-compose.yml was made with …, not with PORT_BASE=…` | The ports are set on the first start. Leave `PORT_BASE` out to keep them, or `clean` and start over. |
+| `Nothing removed: run ./project.sh clean --force` | Without a terminal, `clean` can't ask you. `--force` removes everything without asking. |
+| The image builds slowly, or a package fails to download | snapshot.debian.org is slow at times. Run `start` again. |
+| `services.….devices must be a array` | `docker-compose.yml` comes from an older `project.sh`. Delete it and start again. |
+| `NVIDIA GPU found, but NVIDIA Container Toolkit is not installed` | Only a warning. To use the GPU, install the [toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html), delete `docker-compose.yml` and start again. |
+| `error gathering device information … "/dev/kvm"` | Enable virtualization in the BIOS or UEFI, or nested virtualization in a virtual machine. |
+| `Joomla is not installed after 3 minutes` | Run `docker compose logs joomla` to see what it is waiting for. |
+| `Library "core" not found` in `ocaml-dev` | Use a login shell: `docker compose run --rm ocaml bash -lc "cd helloworld && dune build"`. |
 
-**`NVIDIA GPU found, but NVIDIA Container Toolkit is not installed`.** Only a
-warning: the container uses another GPU or software rendering. Install the
-[toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html),
-remove `docker-compose.yml` and run `./project.sh start` again to use it.
-
-**`error gathering device information while adding custom device "/dev/kvm"`.**
-`android-dev` and `reactnative-dev` need hardware virtualization: enable it in
-the BIOS or UEFI of the host, or nested virtualization in a virtual machine.
-
-**`Install mate-terminal to be able to start this development environment!`**
-`android-dev` and `reactnative-dev` run the emulator in it. On Debian and
-Ubuntu install the `mate-terminal` package.
-
-### Single environments
-
-**`Script runs only on GNU/Linux OS`, or `This script works only on GNU/Linux
-systems`.** `bevy-dev`, `godot-dev`, `heaps-dev`,
-`ocaml-dev` and `reactnative-dev` need it, with glibc: Alpine Linux does not
-count.
-
-**`Joomla is not installed after 3 minutes`.** See what it is waiting for with
-`docker compose logs joomla` in `joomla-dev`.
-
-**`Error: Library "core" not found`** in `ocaml-dev`. opam's packages are found
-in a login shell: `docker compose run --rm ocaml bash -lc "cd helloworld && dune build"`.
-
-## Contributing
-
-Bug reports, ideas and pull requests are welcome, see
-[CONTRIBUTING.md](CONTRIBUTING.md).
+**To repeat a first run**, delete what it made. `start` keeps existing files and
+skips the steps that belong to them, such as the packages that come with a new
+`composer.json`.
 
 ## License
 
-The scripts are licensed under the [MIT License](LICENSE). The environments
-download and run third-party software under its own licenses, which each
-environment's `README.md` lists.
+The scripts are under the [MIT License](LICENSE). The software they download has
+licenses of its own, listed in the `README.md` of each environment.
