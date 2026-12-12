@@ -11,6 +11,7 @@
 /godot-dev/*
 /haskell-dev/*
 /heaps-dev/*
+/icinga-lab/*
 /java-dev/*
 /joomla-dev/*
 /lamp-dev/*
@@ -54,6 +55,8 @@
 !heaps-dev/Dockerfile
 !heaps-dev/project.sh
 !heaps-dev/README.md
+!icinga-lab/project.sh
+!icinga-lab/README.md
 !java-dev/Dockerfile
 !java-dev/project.sh
 !java-dev/README.md

@@ -5,12 +5,12 @@
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![Debian 13.8](https://img.shields.io/badge/Debian-13.8-a81d33?logo=debian&logoColor=white)](https://www.debian.org/)
 [![Bash](https://img.shields.io/badge/Bash-project.sh-4eaa25?logo=gnubash&logoColor=white)](https://www.gnu.org/software/bash/)
-[![Environments](https://img.shields.io/badge/environments-19%20%2B%204%20labs-0a7bbb)](#environments)
+[![Environments](https://img.shields.io/badge/environments-19%20%2B%205%20labs-0a7bbb)](#environments)
 [![ShellCheck](https://img.shields.io/badge/ShellCheck-checked-4eaa25?logo=gnubash&logoColor=white)](https://www.shellcheck.net/)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
 
 One-command Docker development environments: 19 environments for languages,
-mobile apps, games and the web, and 4 monitoring labs. Each lives in its own
+mobile apps, games and the web, and 5 monitoring labs. Each lives in its own
 directory and is set up with `./project.sh start` and removed with
 `./project.sh clean`, so nothing but Docker needs to be installed on the
 host.
@@ -30,7 +30,7 @@ host.
   environment's directory and removes it once you confirm.
 - **GPU, display and sound.** The graphical environments use the host's GPU
   (Intel, AMD, NVIDIA), X server and PipeWire/PulseAudio.
-- **Monitoring labs.** Checkmk, Prometheus, VictoriaMetrics and
+- **Monitoring labs.** Checkmk, Icinga, Prometheus, VictoriaMetrics and
   Zabbix watch a WordPress site, with Grafana.
 
 ## Quick start
@@ -96,6 +96,7 @@ cd docker-dev-scripts/node-dev
 | Environment | Stack | `./project.sh start` |
 | --- | --- | --- |
 | [checkmk-lab](checkmk-lab/) | WordPress, Checkmk, Grafana | monitors WordPress, Apache and MariaDB |
+| [icinga-lab](icinga-lab/) | WordPress, Icinga, InfluxDB, Grafana | monitors WordPress, Apache and MariaDB |
 | [prometheus-lab](prometheus-lab/) | WordPress, Prometheus, exporters, Grafana | monitors WordPress, Apache and MariaDB |
 | [victoriametrics-lab](victoriametrics-lab/) | WordPress, VictoriaMetrics, exporters, Grafana | monitors WordPress, Apache and MariaDB |
 | [zabbix-lab](zabbix-lab/) | WordPress, Zabbix, Grafana | monitors WordPress, Apache and MariaDB |
