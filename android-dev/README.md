@@ -14,7 +14,7 @@ The host needs `/dev/kvm` (hardware virtualization enabled) for the emulator, an
 `./project.sh start`:
 
 1. generates `docker-compose.yml` (on GNU/Linux with your user and group id, so generated files are owned by you)
-2. on the first run downloads into `sdk/`: the Android command-line tools, Gradle and the Kotlin compiler (`CMDLINE_TOOLS_VERSION`, `GRADLE_VERSION`, `KOTLIN_VERSION` in `project.sh`), and with `sdkmanager` the build tools, platform tools, CMake, NDK, emulator, the `android-36` platform and the `SYSTEM_IMAGE` system image. It then creates an Android virtual device named `1`.
+2. on the first run downloads into `sdk/`: the Android command-line tools, Gradle and the Kotlin compiler (`CMDLINE_TOOLS_VERSION`, `GRADLE_VERSION`, `KOTLIN_VERSION` in `project.sh`), and with `sdkmanager` the build tools, platform tools, CMake, NDK, emulator, the `android-37.0` platform and the `SYSTEM_IMAGE` system image. It then creates an Android virtual device named `1`.
 3. creates the app in `app/` with `gradle init` if it does not exist yet and replaces the generated files with an Android app (`org.example`) that shows "Hello world!"
 4. starts the emulator in a new `mate-terminal` window, then builds the app with `gradlew build`, installs it with `gradlew installDebug` and starts it with `adb`
 

@@ -22,14 +22,14 @@ NVIDIA_TOOLKIT=$(command -v nvidia-container-runtime-hook || true)
 NVIDIA=${NVIDIA_GPU:+${NVIDIA_TOOLKIT:+yes}}
 USER=android
 
-CMDLINE_TOOLS_VERSION=14742923
-GRADLE_VERSION=9.5.1 ## keep in sync with GRADLE_HOME and PATH in Dockerfile
-KOTLIN_VERSION=2.4.0
+CMDLINE_TOOLS_VERSION=17093898
+GRADLE_VERSION=9.9.4 ## keep in sync with GRADLE_HOME and PATH in Dockerfile
+KOTLIN_VERSION=2.5.0
 ## sdkmanager only installs the newest of these, so they are downloaded instead
 EMULATOR_ARCHIVE=emulator-linux_x64-16970787.zip ## 37.3.10
 PLATFORM_TOOLS_ARCHIVE=platform-tools_r37.0.3-linux.zip
-SYSTEM_IMAGE_ARCHIVE=x86_64-36_r02.zip
-SYSTEM_IMAGE="system-images;android-36;default;x86_64"
+SYSTEM_IMAGE_ARCHIVE=x86_64-37.0_r06.zip
+SYSTEM_IMAGE="system-images;android-37.0;default;x86_64"
 
 ## Functions
 
@@ -143,6 +143,13 @@ sdk() {
 <sdk:repository xmlns:sdk="http://schemas.android.com/repository/android/common/02" xmlns:generic="http://schemas.android.com/repository/android/generic/02" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><localPackage path="emulator"><type-details xsi:type="generic:genericDetailsType"/><revision><major>37</major><minor>3</minor><micro>10</micro></revision><display-name>Android Emulator</display-name></localPackage></sdk:repository>
 EOF
 
+        ## nor system images without this one
+        mkdir -p sdk/system-images/android-37.0/default/x86_64
+        cat << EOF > sdk/system-images/android-37.0/default/x86_64/package.xml
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<sys-img:sdk-sys-img xmlns:sys-img="http://schemas.android.com/sdk/android/repo/sys-img2/03" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><localPackage path="$SYSTEM_IMAGE"><type-details xsi:type="sys-img:sysImgDetailsType"><api-level>37.0</api-level><extension-level>22</extension-level><base-extension>true</base-extension><tag><id>default</id><display>Default Android System Image</display></tag><abi>x86_64</abi></type-details><revision><major>6</major></revision><display-name>Android System Image</display-name></localPackage></sys-img:sdk-sys-img>
+EOF
+
         docker compose run --rm android sh -c " \
             wget https://dl.google.com/android/repository/commandlinetools-linux-${CMDLINE_TOOLS_VERSION}_latest.zip \
             && unzip commandlinetools-linux-${CMDLINE_TOOLS_VERSION}_latest.zip 'cmdline-tools/*' -d sdk/cmdline-tools \
@@ -161,15 +168,15 @@ EOF
             && unzip ${PLATFORM_TOOLS_ARCHIVE} -d sdk \
             && rm ${PLATFORM_TOOLS_ARCHIVE} \
             && wget https://dl.google.com/android/repository/sys-img/android/${SYSTEM_IMAGE_ARCHIVE} \
-            && mkdir -p sdk/system-images/android-36/default \
-            && unzip ${SYSTEM_IMAGE_ARCHIVE} -d sdk/system-images/android-36/default \
+            && mkdir -p sdk/system-images/android-37.0/default \
+            && unzip ${SYSTEM_IMAGE_ARCHIVE} -d sdk/system-images/android-37.0/default \
             && rm ${SYSTEM_IMAGE_ARCHIVE} \
             && yes | sdkmanager --licenses \
             && sdkmanager \
-                'build-tools;35.0.0' \
+                'build-tools;37.0.0' \
                 'cmake;4.1.2' \
-                'ndk;30.0.14904198' \
-                'platforms;android-36' \
+                'ndk;30.0.16248370' \
+                'platforms;android-37.0' \
             && sdkmanager --list \
             && echo 'no' | avdmanager create avd -n 1 -k '$SYSTEM_IMAGE'"
     fi
@@ -198,7 +205,7 @@ confighack() {
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application android:label="App" android:allowBackup="false">
-        <activity android:name="App">
+        <activity android:name="App" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -214,6 +221,7 @@ EOF
         cat << EOF > app/build.gradle.kts
 plugins {
     alias(libs.plugins.android.application) apply false
+    // The Android plugin compiles Kotlin itself; this only sets the version of Kotlin.
     alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.compose.compiler) apply false
 }
@@ -221,12 +229,12 @@ EOF
         cat << EOF > app/app/build.gradle.kts
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.compose.compiler)
 }
 
 android {
-    compileSdk = 36
+    compileSdk = 37
+    buildToolsVersion = "37.0.0"
 
     defaultConfig {
         minSdk = 28
@@ -244,12 +252,16 @@ java {
     }
 }
 
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
+}
+
 dependencies {
     implementation(libs.androidx.activity)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
     // Use the Kotlin Test integration.
-    testImplementation("org.jetbrains.kotlin:kotlin-test")
+    testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
 
     // Use the JUnit 5 integration.
     testImplementation(libs.junit.jupiter.engine)
@@ -279,12 +291,12 @@ include(":app")
 EOF
         cat << EOF > app/gradle/libs.versions.toml
 [versions]
-activity = "1.11.0"
-activity-compose = "1.11.0"
-compose-material3 = "1.4.0"
-agp = "8.13.1"
-junit-jupiter-engine = "6.0.1"
-kotlin = "2.2.21"
+activity = "1.13.0"
+activity-compose = "1.13.0"
+compose-material3 = "1.5.0"
+agp = "9.5.3"
+junit-jupiter-engine = "6.1.3"
+kotlin = "2.5.0"
 
 [libraries]
 androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
