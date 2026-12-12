@@ -4,13 +4,13 @@
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![Debian 13.8](https://img.shields.io/badge/Debian-13.8-a81d33?logo=debian&logoColor=white)](https://www.debian.org/)
 [![Bash](https://img.shields.io/badge/Bash-project.sh-4eaa25?logo=gnubash&logoColor=white)](https://www.gnu.org/software/bash/)
-[![Environments](https://img.shields.io/badge/environments-19%20%2B%205%20labs-0a7bbb)](#environments)
+[![Environments](https://img.shields.io/badge/environments-19-0a7bbb)](#environments)
 [![ShellCheck](https://img.shields.io/badge/ShellCheck-checked-4eaa25?logo=gnubash&logoColor=white)](https://www.shellcheck.net/)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
 
 Development environments in Docker that start with one command: 19 for
-languages, mobile apps, games and the web, and 5 monitoring labs. Nothing but
-Docker needs to be installed on the host.
+languages, mobile apps, games and the web. Nothing but Docker needs to be
+installed on the host. The monitoring labs are in `docker-lab-scripts`.
 
 Each environment has its own directory. `./project.sh start` sets it up and
 runs it, `./project.sh clean` removes it.
@@ -37,8 +37,6 @@ runs it, `./project.sh clean` removes it.
   remove and asks first.
 - **GPU, display and sound.** The graphical environments use the host's GPU
   (Intel, AMD, NVIDIA), X server and PipeWire/PulseAudio.
-- **Monitoring labs.** Checkmk, Icinga, Prometheus, VictoriaMetrics and
-  Zabbix watch a WordPress site, with Grafana.
 
 ## Quick start
 
@@ -103,26 +101,14 @@ commands.
 | [laravel-dev](laravel-dev/) | Laravel, MariaDB, phpMyAdmin, Node.js | generates a project, migrates, builds the assets |
 | [wordpress-dev](wordpress-dev/) | WordPress, MariaDB, PHP 8.4, Node.js, phpMyAdmin | sets up theme development, installs WordPress |
 
-### Monitoring labs
-
-| Environment | Stack | `./project.sh start` |
-| --- | --- | --- |
-| [checkmk-lab](checkmk-lab/) | WordPress, Checkmk, Grafana | monitors WordPress, Apache and MariaDB |
-| [icinga-lab](icinga-lab/) | WordPress, Icinga, InfluxDB, Grafana | monitors WordPress, Apache and MariaDB |
-| [prometheus-lab](prometheus-lab/) | WordPress, Prometheus, exporters, Grafana | monitors WordPress, Apache and MariaDB |
-| [victoriametrics-lab](victoriametrics-lab/) | WordPress, VictoriaMetrics, exporters, Grafana | monitors WordPress, Apache and MariaDB |
-| [zabbix-lab](zabbix-lab/) | WordPress, Zabbix, Grafana | monitors WordPress, Apache and MariaDB |
-
 ## Ports
 
-The web environments and labs publish their services on `localhost`:
+The web environments publish their services on `localhost`:
 
 | Service | Port |
 | --- | --- |
 | Site | 80 (`django-dev`: 8000) |
 | phpMyAdmin or Adminer | 8080 |
-| Grafana | 3000 |
-| Monitoring | 8081 (Checkmk, Icinga, Zabbix), 8428 (VictoriaMetrics), 9090 (Prometheus) |
 
 As they share these ports, only one of them runs at a time. To run another one
 next to it, give it ports of its own, in a row from `PORT_BASE` on:
@@ -137,11 +123,11 @@ Each environment directory contains:
 
 - `project.sh`: generates `docker-compose.yml` and the project files, then
   starts the environment. Its argument is the function to run: `start` and
-  `clean` everywhere, and others such as `bundleforlinux`, `autoload` or
-  `traffic` where the environment's `README.md` mentions them.
+  `clean` everywhere, and others such as `bundleforlinux` or `autoload` where
+  the environment's `README.md` mentions them.
 - `Dockerfile`: builds the development image, mostly from `debian:13.8`.
-  `joomla-dev`, `wordpress-dev` and the labs have none, as they use prebuilt
-  images only.
+  `joomla-dev` and `wordpress-dev` have none, as they use prebuilt images
+  only.
 - `README.md`: describes what `start` does, the generated files, the services
   and the license of the main project.
 
@@ -207,7 +193,7 @@ PORT_BASE=9000 ./project.sh start
 ```
 
 **`PORT_BASE must be a number from 1024 to 65534`.** Choose a number in that
-range. For the labs it ends at 65532, as they use four ports in a row.
+range.
 
 **`docker-compose.yml was made with the default ports, not with PORT_BASE=9000`**
 (or with another `PORT_BASE`). The ports are set when `docker-compose.yml` is
