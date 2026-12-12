@@ -9,11 +9,19 @@
 [![ShellCheck](https://img.shields.io/badge/ShellCheck-checked-4eaa25?logo=gnubash&logoColor=white)](https://www.shellcheck.net/)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
 
-One-command Docker development environments: 19 environments for languages,
-mobile apps, games and the web, and 5 monitoring labs. Each lives in its own
-directory and is set up with `./project.sh start` and removed with
-`./project.sh clean`, so nothing but Docker needs to be installed on the
-host.
+Development environments in Docker that start with one command: 19 for
+languages, mobile apps, games and the web, and 5 monitoring labs. Nothing but
+Docker needs to be installed on the host.
+
+Each environment has its own directory. `./project.sh start` sets it up and
+runs it, `./project.sh clean` removes it.
+
+**Contents:** [Features](#features) · [Quick start](#quick-start) ·
+[Requirements](#requirements) · [Environments](#environments) ·
+[Ports](#ports) · [Structure](#structure) ·
+[Troubleshooting](#troubleshooting) ·
+[Continuous integration](#continuous-integration) ·
+[Contributing](#contributing) · [License](#license)
 
 ## Features
 
@@ -23,11 +31,11 @@ host.
 - **Nothing overwritten.** Existing project files are kept, so you can
   develop your own project in place of the example and run
   `./project.sh start` again.
-- **Files owned by you.** On GNU/Linux the containers run with your user and
-  group id, and with your other groups and those of the GPU, KVM and sound
-  devices.
-- **Simple cleanup.** `./project.sh clean` lists everything in the
-  environment's directory and removes it once you confirm.
+- **Files owned by you.** On GNU/Linux the containers that write to your
+  directory run with your user and group id, so you can edit and delete what
+  they create.
+- **Simple cleanup.** `./project.sh clean` lists the files it is about to
+  remove and asks first.
 - **GPU, display and sound.** The graphical environments use the host's GPU
   (Intel, AMD, NVIDIA), X server and PipeWire/PulseAudio.
 - **Monitoring labs.** Checkmk, Icinga, Prometheus, VictoriaMetrics and
@@ -37,18 +45,23 @@ host.
 
 ```sh
 git clone https://github.com/aljazmc/docker-dev-scripts.git
-cd docker-dev-scripts/node-dev
-./project.sh start
-./project.sh clean
+cd docker-dev-scripts/node-dev   # or any other environment
+./project.sh start               # set it up and run it
+./project.sh clean               # remove it, your own files in it too
 ```
+
+Each environment's `README.md` lists its URLs, credentials and further
+commands.
 
 ## Requirements
 
-| Requirement | Notes |
-| --- | --- |
-| GNU/Linux with bash | the environments are developed and tested on it. `android-dev`, `bevy-dev`, `godot-dev`, `heaps-dev`, `ocaml-dev` and `reactnative-dev` require it; the others only use bash and Docker |
-| [Docker](https://docs.docker.com/engine/install/) | with the compose plugin, installed and running |
-| `/dev/kvm` and `mate-terminal` | for `android-dev` and `reactnative-dev` (hardware virtualization) |
+- **GNU/Linux with bash.** The environments are developed and tested on it.
+  `android-dev`, `bevy-dev`, `godot-dev`, `heaps-dev`, `ocaml-dev` and
+  `reactnative-dev` require it; the others need only bash and Docker.
+- **[Docker](https://docs.docker.com/engine/install/)** with the Compose
+  plugin, installed and running.
+- **`/dev/kvm` and `mate-terminal`**, only for `android-dev` and
+  `reactnative-dev`: their emulator needs hardware virtualization.
 
 ## Environments
 
@@ -101,20 +114,53 @@ cd docker-dev-scripts/node-dev
 | [victoriametrics-lab](victoriametrics-lab/) | WordPress, VictoriaMetrics, exporters, Grafana | monitors WordPress, Apache and MariaDB |
 | [zabbix-lab](zabbix-lab/) | WordPress, Zabbix, Grafana | monitors WordPress, Apache and MariaDB |
 
-The web environments and labs publish their services on `localhost` (port 80 for the site, 8080 for the database tool, 3000 for Grafana), so only one of them runs at a time, unless the others get ports of their own with `PORT_BASE`, e.g. `PORT_BASE=9000 ./project.sh start` for 9000, 9001 and so on. Each environment's `README.md` lists its URLs, credentials and further commands.
+## Ports
+
+The web environments and labs publish their services on `localhost`:
+
+| Service | Port |
+| --- | --- |
+| Site | 80 (`django-dev`: 8000) |
+| phpMyAdmin or Adminer | 8080 |
+| Grafana | 3000 |
+| Monitoring | 8081 (Checkmk, Icinga, Zabbix), 8428 (VictoriaMetrics), 9090 (Prometheus) |
+
+As they share these ports, only one of them runs at a time. To run another one
+next to it, give it ports of its own, in a row from `PORT_BASE` on:
+
+```sh
+PORT_BASE=9000 ./project.sh start   # 9000, 9001 and so on
+```
 
 ## Structure
 
 Each environment directory contains:
 
-* `project.sh` - generates `docker-compose.yml` and the project files, then starts the environment. The functions it can run are its arguments: `start` and `clean` everywhere, and e.g. `bundleforlinux`, `autoload` or `traffic` where the README mentions them.
-* `Dockerfile` - builds the development image, mostly from `debian:13.8`. `joomla-dev`, `wordpress-dev` and the labs use prebuilt images only.
-* `README.md` - what `start` does, the generated files, the services and the license of the main project
+- `project.sh`: generates `docker-compose.yml` and the project files, then
+  starts the environment. Its argument is the function to run: `start` and
+  `clean` everywhere, and others such as `bundleforlinux`, `autoload` or
+  `traffic` where the environment's `README.md` mentions them.
+- `Dockerfile`: builds the development image, mostly from `debian:13.8`.
+  `joomla-dev`, `wordpress-dev` and the labs have none, as they use prebuilt
+  images only.
+- `README.md`: describes what `start` does, the generated files, the services
+  and the license of the main project.
 
 Everything else in an environment directory is generated and ignored by git.
 
 > [!CAUTION]
-> `./project.sh clean` is meant for developing `project.sh` itself: it removes **all** files in the environment directory except `Dockerfile`, `project.sh` and `README.md`, and runs `docker compose down -v --rmi all --remove-orphans`, which removes the environment's containers, networks, volumes (including databases) and images. Other Docker projects are left untouched. It lists the files and asks first, and `./project.sh clean --force` does not ask. **Your own files are removed too**, so when you develop your own project in an environment, change `clean` first!
+> `./project.sh clean` removes **your own files too**. It is meant for
+> developing `project.sh` itself, so change it before you develop a project of
+> your own in an environment. It removes:
+>
+> - all files in the environment directory except `Dockerfile`, `project.sh`
+>   and `README.md`
+> - the environment's containers, networks, volumes (with the databases) and
+>   images, with `docker compose down -v --rmi all --remove-orphans`
+>
+> It lists the files and asks first; `./project.sh clean --force` does not ask.
+> Other Docker projects keep their containers and volumes, but images they
+> share with the environment are removed as well.
 
 ## Troubleshooting
 
@@ -161,8 +207,8 @@ environment or program uses the port. Stop the other environment with
 PORT_BASE=9000 ./project.sh start
 ```
 
-**`PORT_BASE must be a number from 1024 to 65534`.** Choose one in that range,
-or up to 65532 for the labs, which use four ports in a row.
+**`PORT_BASE must be a number from 1024 to 65534`.** Choose a number in that
+range. For the labs it ends at 65532, as they use four ports in a row.
 
 **`docker-compose.yml was made with the default ports, not with PORT_BASE=9000`**
 (or with another `PORT_BASE`). The ports are set when `docker-compose.yml` is
@@ -187,9 +233,10 @@ have to be built again.
 ### Graphics, sound and the emulator
 
 **`services.bevy.devices must be a array`** (or `godot`, `heaps`, `ocaml`).
-The host has neither `/dev/dri` nor `/dev/snd`, as in many virtual machines
-and over SSH on servers. Delete the line `devices:` of that service from
-`docker-compose.yml`. A window still needs an X server.
+`docker-compose.yml` comes from an older `project.sh`, on a host without
+`/dev/dri` and `/dev/snd`, such as many virtual machines and servers. Remove
+`docker-compose.yml` and run `./project.sh start` again. A window still needs
+an X server.
 
 **`NVIDIA GPU found, but NVIDIA Container Toolkit is not installed`.** Only a
 warning: the container uses another GPU or software rendering. Install the
@@ -223,6 +270,11 @@ CI runs [ShellCheck](https://www.shellcheck.net/) on every `project.sh` on
 every push and pull request, see
 [.github/workflows/ci.yml](.github/workflows/ci.yml). `gh act` runs the same
 job on localhost in `aljazmc/actions-debian` (see `.actrc`).
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome, see
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
