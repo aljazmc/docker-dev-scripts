@@ -99,7 +99,7 @@ compose() {
 ${PORT_BASE:+## PORT_BASE=$PORT_BASE
 }services:
     adminer:
-        image: adminer:6.3.1
+        image: adminer:6.3.2
         environment:
             ADMINER_DEFAULT_SERVER:     database
         ports:
@@ -184,8 +184,8 @@ django() {
 
     if [[ ! -f requirements.txt ]]; then
         cat << EOF > requirements.txt
-Django==6.1.3
-psycopg[binary]==3.3.9
+Django==6.1.4
+psycopg[binary]==3.3.10
 EOF
     fi
 
