@@ -93,7 +93,7 @@ EOF
     fi
 
     docker compose run --rm haskell sh -c " \
-        stack --resolver lts-24.69 ghc helloworld.hs \
+        stack --resolver lts-24.72 ghc helloworld.hs \
         && ./helloworld \
         && printenv"
 
