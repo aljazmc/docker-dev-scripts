@@ -3,6 +3,7 @@
 
 /android-dev/*
 /bevy-dev/*
+/checkmk-lab/*
 /django-dev/*
 /drupal-dev/*
 /gcc-dev/*
@@ -30,6 +31,8 @@
 !bevy-dev/Dockerfile
 !bevy-dev/project.sh
 !bevy-dev/README.md
+!checkmk-lab/project.sh
+!checkmk-lab/README.md
 !django-dev/Dockerfile
 !django-dev/project.sh
 !django-dev/README.md
