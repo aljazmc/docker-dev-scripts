@@ -34,7 +34,7 @@ The `web` service passes the database settings to PHP as the `DB_HOST`, `DB_NAME
 ```sh
 docker compose run --rm phpunit
 docker compose run --rm phpunit-watcher watch
-docker compose run --rm composer exec phpcs
+docker compose exec web vendor/bin/phpcs
 ```
 
 ## Image
