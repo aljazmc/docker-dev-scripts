@@ -42,7 +42,7 @@ docker compose run --rm node npm run dev
 
 ## Image
 
-`laravel` is built from `php:8.4-apache-trixie` with the `mysqli` and `pdo_mysql` extensions, `mod_rewrite`, the document root in `public/` and PHP's development settings. `PHP_VERSION` in `project.sh` sets the PHP version of the image and of Composer's dependency resolution.
+`laravel` is built from `php:8.6-apache-trixie` with the `mysqli` and `pdo_mysql` extensions, `mod_rewrite`, the document root in `public/` and PHP's development settings. `PHP_VERSION` in `project.sh` sets the PHP version of the image and of Composer's dependency resolution.
 
 On GNU/Linux the containers that write to this directory run with your user and group id, so the files they create are owned by you.
 

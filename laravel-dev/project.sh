@@ -9,7 +9,7 @@ PROJECT_UID=$(id -u)
 PROJECT_GID=$(id -g)
 PROJECT_GROUPS=$({ id -G; stat -c %g /dev/dri/* /dev/kvm /dev/snd/* || true; } 2>/dev/null | tr ' ' '\n' | sort -un \
     | sed "/^0\?$/d; /^$PROJECT_GID$/d" | sed 's/.*/\\n\\1    - "&"/' | tr -d '\n') ## your groups and those of the GPU, KVM and sound devices, as group_add lines for composehack
-PHP_VERSION=8.4.28
+PHP_VERSION=8.6.0
 
 ## Functions
 
@@ -99,7 +99,7 @@ compose() {
 ${PORT_BASE:+## PORT_BASE=$PORT_BASE
 }services:
     composer:
-        image: composer:2.2.32
+        image: composer:2.11.3
         working_dir: /app
         command: [ composer, install ]
         volumes:
@@ -107,7 +107,7 @@ ${PORT_BASE:+## PORT_BASE=$PORT_BASE
         profiles: [ tools ]
 
     database:
-        image: mariadb:11.8.9-ubi
+        image: mariadb:13.1.2-ubi
         volumes:
             - db_data:/var/lib/mysql
         environment:
@@ -230,7 +230,7 @@ start() {
 
         ## the project asks for ranges of these
         docker compose run --rm composer require --no-update \
-            laravel/framework:13.44.1 \
+            laravel/framework:13.46.0 \
             laravel/tinker:3.2.0
         docker compose run --rm composer require --no-update --dev \
             fakerphp/faker:1.24.1 \
@@ -242,10 +242,10 @@ start() {
             phpunit/phpunit:12.5.45
         docker compose run --rm node npm pkg set \
             devDependencies.@tailwindcss/vite=4.3.5 \
-            devDependencies.concurrently=10.0.7 \
+            devDependencies.concurrently=10.1.0 \
             devDependencies.laravel-vite-plugin=3.2.1 \
             devDependencies.tailwindcss=4.3.5 \
-            devDependencies.vite=8.4.0 \
+            devDependencies.vite=8.4.2 \
             optionalDependencies.@laravel/multiplex=0.4.5
 
     fi
