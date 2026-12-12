@@ -1,6 +1,5 @@
 # docker-dev-scripts
 
-[![CI](https://github.com/aljazmc/docker-dev-scripts/actions/workflows/ci.yml/badge.svg)](https://github.com/aljazmc/docker-dev-scripts/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![Debian 13.8](https://img.shields.io/badge/Debian-13.8-a81d33?logo=debian&logoColor=white)](https://www.debian.org/)
@@ -263,13 +262,6 @@ count.
 
 **`Error: Library "core" not found`** in `ocaml-dev`. opam's packages are found
 in a login shell: `docker compose run --rm ocaml bash -lc "cd helloworld && dune build"`.
-
-## Continuous integration
-
-CI runs [ShellCheck](https://www.shellcheck.net/) on every `project.sh` on
-every push and pull request, see
-[.github/workflows/ci.yml](.github/workflows/ci.yml). `gh act` runs the same
-job on localhost in `aljazmc/actions-debian` (see `.actrc`).
 
 ## Contributing
 
