@@ -3,18 +3,18 @@ FROM debian:13.8
 SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 
 ARG DEBIAN_FRONTEND=noninteractive \
-    SNAPSHOT=20261130T000000Z \
-    NODE_VERSION="26.8.1" \
+    SNAPSHOT=20261212T000000Z \
+    NODE_VERSION="26.15.0" \
     USER=android
 
 ENV ANDROID_HOME="/home/$USER/sdk" \
     ANDROID_SDK_ROOT="/home/$USER/sdk" \
     ANDROID_USER_HOME="/home/$USER/.android" \
-    GRADLE_HOME="/home/$USER/sdk/gradle-9.0.0/bin" \
+    GRADLE_HOME="/home/$USER/sdk/gradle-9.9.4/bin" \
     GRADLE_USER_HOME="/home/$USER/.gradle" \
     LANG=C \
     LC_ALL=C \
-    PATH="/home/$USER/app:/home/$USER/sdk/platform-tools:/home/$USER/sdk/build-tools/36.0.0:/home/$USER/sdk/cmdline-tools/latest/bin:/home/$USER/sdk/emulator:/home/$USER/sdk/gradle-9.0.0/bin:/home/$USER/sdk/kotlinc/bin:$PATH"
+    PATH="/home/$USER/app:/home/$USER/sdk/platform-tools:/home/$USER/sdk/build-tools/37.0.0:/home/$USER/sdk/cmdline-tools/latest/bin:/home/$USER/sdk/emulator:/home/$USER/sdk/gradle-9.9.4/bin:/home/$USER/sdk/kotlinc/bin:$PATH"
 RUN <<'EOF'
 runtimeDeps=(
     ca-certificates
@@ -100,7 +100,7 @@ EOF
 USER $USER
 WORKDIR /home/$USER
 
-RUN sudo npm install -g corepack@0.36.0
+RUN sudo npm install -g corepack@0.37.0
 
 CMD [ "bash" ]
 

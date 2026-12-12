@@ -14,9 +14,11 @@ Dockerized development environment for [React Native](https://reactnative.dev) a
 `./project.sh start`:
 
 1. generates `docker-compose.yml` with your user and group id, so generated files are owned by you
-2. on the first run downloads into `sdk/`: the Android command-line tools, Gradle and the Kotlin compiler (`CMDLINE_TOOLS_VERSION`, `GRADLE_VERSION`, `KOTLIN_VERSION` in `project.sh`), and with `sdkmanager` the build tools, platform tools, CMake, NDK, emulator, the `android-36` platform and the `SYSTEM_IMAGE` system image. It then creates an Android virtual device named `1`.
+2. on the first run downloads into `sdk/`: the Android command-line tools, Gradle and the Kotlin compiler (`CMDLINE_TOOLS_VERSION`, `GRADLE_VERSION`, `KOTLIN_VERSION` in `project.sh`), and with `sdkmanager` the build tools, platform tools, CMake, NDK, emulator, the `android-37.0` platform and the `SYSTEM_IMAGE` system image. It then creates an Android virtual device named `1`.
 3. creates the app in `app/` with `npx @react-native-community/cli init app` if it does not exist yet
 4. starts, each in a new `mate-terminal` window and a minute apart: the emulator, the Metro bundler (`react-native start`) and `npx react-native run-android`, which builds the app and installs it in the emulator
+
+The first time, Android asks whether the app may connect to nearby devices. Choose *Allow*: the app loads its code from Metro over the local network.
 
 `GRADLE_VERSION` in `project.sh` must match `GRADLE_HOME` and `PATH` in `Dockerfile`.
 
