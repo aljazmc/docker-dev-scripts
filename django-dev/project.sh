@@ -103,7 +103,7 @@ ${PORT_BASE:+## PORT_BASE=$PORT_BASE
         environment:
             ADMINER_DEFAULT_SERVER:     database
         ports:
-            - $ADMINER_PORT:8080
+            - 127.0.0.1:$ADMINER_PORT:8080
         depends_on:
             - database
 
@@ -128,7 +128,7 @@ ${PORT_BASE:+## PORT_BASE=$PORT_BASE
             - .:/home/$USER
         command: [ python, manage.py, runserver, 0.0.0.0:8000 ]
         ports:
-            - $SITE_PORT:8000
+            - 127.0.0.1:$SITE_PORT:8000
         environment:
             HOME:                       /home/$USER
             DATABASE_HOST:              database

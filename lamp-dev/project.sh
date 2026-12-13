@@ -134,7 +134,7 @@ ${PORT_BASE:+## PORT_BASE=$PORT_BASE
             PMA_PORT:               3306
             MYSQL_ROOT_PASSWORD:    $PROJECT_NAME
         ports:
-            - $MYADMIN_PORT:80
+            - 127.0.0.1:$MYADMIN_PORT:80
         depends_on:
             - database
 
@@ -169,7 +169,7 @@ ${PORT_BASE:+## PORT_BASE=$PORT_BASE
         volumes:
             - .:/var/www/html
         ports:
-            - $SITE_PORT:80
+            - 127.0.0.1:$SITE_PORT:80
         environment:
             DB_HOST:                database
             DB_NAME:                $PROJECT_NAME

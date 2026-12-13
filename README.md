@@ -84,7 +84,8 @@ Run the commands in the directory of the environment.
 ### Ports
 
 The web environments serve the site on http://localhost (Django on port 8000) and
-phpMyAdmin or Adminer on http://localhost:8080.
+phpMyAdmin or Adminer on http://localhost:8080. The ports are open on `127.0.0.1`
+only, so other computers in your network can't reach them.
 
 They all share these ports, so run one at a time, or give the next one ports of
 its own, in a row from `PORT_BASE` on:
