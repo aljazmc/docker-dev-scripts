@@ -1,4 +1,4 @@
-FROM drupal:11.5.0-php8.5-apache-trixie
+FROM drupal:12.0.0-php8.5-apache-trixie
 
 SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 
@@ -6,7 +6,7 @@ ARG DEBIAN_FRONTEND=noninteractive \
     SNAPSHOT=20261212T000000Z
 
 RUN <<'END'
-## drush uses the mysql client for site:install and the sql:* commands
+## the sql:* commands of Drush use the mysql client
 ## every Debian package as of this day, so a rebuild installs the same versions
 sed -i -e "s|http://deb.debian.org/\(.*\)|http://snapshot.debian.org/archive/\1/$SNAPSHOT|" \
     -e '/^Suites:/a Check-Valid-Until: no' /etc/apt/sources.list.d/debian.sources

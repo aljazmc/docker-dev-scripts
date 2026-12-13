@@ -54,7 +54,7 @@ The `README.md` of each environment has its URLs, passwords and other commands.
 | [heaps-dev](heaps-dev/) | Heaps, Haxe, HashLink | builds and runs a game |
 | **Web** | | |
 | [django-dev](django-dev/) | Django, PostgreSQL, Adminer | creates a project and serves it |
-| [drupal-dev](drupal-dev/) | Drupal 11, MariaDB, phpMyAdmin | installs Drupal with Composer and Drush |
+| [drupal-dev](drupal-dev/) | Drupal 12, MariaDB, phpMyAdmin | installs Drupal with Composer |
 | [joomla-dev](joomla-dev/) | Joomla, MariaDB, phpMyAdmin | installs Joomla, PHPUnit and PHP_CodeSniffer |
 | [lamp-dev](lamp-dev/) | Apache, PHP 8.6, MariaDB, phpMyAdmin | creates a PHP project and serves it |
 | [laravel-dev](laravel-dev/) | Laravel, MariaDB, phpMyAdmin, Node.js | creates a project, builds its assets and serves it |

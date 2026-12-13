@@ -203,6 +203,56 @@ EOF
 
 }
 
+installer() {
+
+    ## the command `dr install` of Drupal 12 can only do SQLite, and Drush 15 has none
+    if [[ ! -f install.php ]]; then
+        cat << EOF > install.php
+<?php
+
+/**
+ * @file
+ * Installs the standard profile into the empty database: php install.php.
+ */
+
+chdir(__DIR__ . '/web');
+\$autoloader = require 'autoload.php';
+require_once 'core/includes/install.core.inc';
+
+install_drupal(\$autoloader, [
+  'interactive' => FALSE,
+  'parameters' => ['profile' => 'standard', 'langcode' => 'en'],
+  'forms' => [
+    'install_settings_form' => [
+      'driver' => 'Drupal\\mysql\\Driver\\Database\\mysql',
+      'Drupal\\mysql\\Driver\\Database\\mysql' => [
+        'host' => 'database',
+        'port' => '3306',
+        'database' => '$PROJECT_NAME',
+        'username' => '$PROJECT_NAME',
+        'password' => '$PROJECT_NAME',
+      ],
+    ],
+    'install_configure_form' => [
+      'site_name' => '$PROJECT_NAME',
+      'site_mail' => 'foo@bar.com',
+      'account' => [
+        'name' => '$PROJECT_NAME',
+        'mail' => 'foo@bar.com',
+        'pass' => ['pass1' => '$PROJECT_NAME', 'pass2' => '$PROJECT_NAME'],
+      ],
+      'enable_update_status_module' => TRUE,
+      'enable_update_status_emails' => NULL,
+    ],
+  ],
+]);
+
+echo 'Installed Drupal ' . \Drupal::VERSION . ".\n";
+EOF
+    fi
+
+}
+
 start() {
 
     compose
@@ -221,20 +271,21 @@ start() {
         ## composer create-project needs an empty directory
         rm -rf drupal
         docker compose run --rm --no-deps drupal composer create-project \
-            --no-install --no-interaction drupal/recommended-project drupal 11.5.0
+            --no-install --no-interaction drupal/recommended-project drupal 12.0.0
         cp -a drupal/. .
         rm -rf drupal
 
         mkdir -p web/{modules,themes}/custom
 
-        ## the project asks for any ^11.5 of these
+        ## the project asks for any ^12 of these
         docker compose run --rm --no-deps drupal composer require --no-update \
-            drupal/core-composer-scaffold:11.5.0 \
-            drupal/core-project-message:11.5.0 \
-            drupal/core-recipe-unpack:11.5.0 \
-            drupal/core-recommended:11.5.0
-        ## Drush 13 needs Drupal 11; move to Drupal 12 together with Drush 15, once it is stable
-        docker compose run --rm --no-deps drupal composer require drush/drush:13.8.1
+            drupal/core-composer-scaffold:12.0.0 \
+            drupal/core-project-message:12.0.0 \
+            drupal/core-recipe-unpack:12.0.0 \
+            drupal/core-recommended:12.0.0
+        ## the first Drush for Drupal 12; its code generator has no release for it yet
+        docker compose run --rm --no-deps drupal composer require \
+            drush/drush:15.0.0-rc1 chi-teck/drupal-code-generator:4.x-dev#ee02eb9
         docker compose run --rm --no-deps drupal composer config \
             allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
         docker compose run --rm --no-deps drupal composer require --dev drupal/coder:9.0.1
@@ -245,16 +296,11 @@ start() {
 
     fi
 
-    local bootstrap
-    bootstrap=$(docker compose run --rm drupal drush status --field=bootstrap)
-    if [[ $bootstrap != *Successful* ]]; then
-        docker compose run --rm drupal drush site:install standard \
-            --db-url="mysql://$PROJECT_NAME:$PROJECT_NAME@database:3306/$PROJECT_NAME" \
-            --site-name="$PROJECT_NAME" \
-            --account-name="$PROJECT_NAME" \
-            --account-pass="$PROJECT_NAME" \
-            --account-mail=foo@bar.com \
-            --yes
+    installer
+
+    ## the commands for settings are there once Drupal is installed
+    if ! docker compose run --rm drupal dr config:get system.site uuid > /dev/null 2>&1; then
+        docker compose run --rm drupal php install.php
     fi
 
     docker compose up -d && \
