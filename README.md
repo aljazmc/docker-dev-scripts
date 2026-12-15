@@ -1,9 +1,20 @@
 # docker-dev-scripts
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
-[![Environments](https://img.shields.io/badge/environments-19-0a7bbb)](#environments)
-[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](CONTRIBUTING.md#commits)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Docker: Compose plugin](https://img.shields.io/badge/Docker-Compose%20plugin-2496ed?logo=docker&logoColor=white)](#requirements)
+[![host needs: only Bash + Docker; files stay yours](https://img.shields.io/badge/host%20needs-only%20Bash%20%2B%20Docker%3B%20files%20stay%20yours-555555)](#requirements)
+[![base images: Debian 13.8 + official images](https://img.shields.io/badge/base%20images-Debian%2013.8%20%2B%20official%20images-a81d33?logo=debian&logoColor=white)](#how-it-works)
+[![languages: C · Go · Haskell · Java · Node.js · OCaml · Python · Rust](https://img.shields.io/badge/languages-C%20%C2%B7%20Go%20%C2%B7%20Haskell%20%C2%B7%20Java%20%C2%B7%20Node.js%20%C2%B7%20OCaml%20%C2%B7%20Python%20%C2%B7%20Rust-0a7bbb)](#environments)
+[![mobile: Kotlin Compose · React Native](https://img.shields.io/badge/mobile-Kotlin%20Compose%20%C2%B7%20React%20Native-3ddc84?logo=android&logoColor=white)](#environments)
+[![games: Bevy · Godot 4.8 C# · Heaps](https://img.shields.io/badge/games-Bevy%20%C2%B7%20Godot%204.8%20C%23%20%C2%B7%20Heaps-478cbf)](#environments)
+[![web: Django · Drupal 12 · Joomla · LAMP · Laravel · WordPress](https://img.shields.io/badge/web-Django%20%C2%B7%20Drupal%2012%20%C2%B7%20Joomla%20%C2%B7%20LAMP%20%C2%B7%20Laravel%20%C2%B7%20WordPress-0a7bbb)](#environments)
+[![databases: MariaDB 13.1 · PostgreSQL 19](https://img.shields.io/badge/databases-MariaDB%2013.1%20%C2%B7%20PostgreSQL%2019-003545?logo=mariadb&logoColor=white)](#environments)
+[![PHP: 8.5 · 8.6](https://img.shields.io/badge/PHP-8.5%20%C2%B7%208.6-777bb4?logo=php&logoColor=white)](#environments)
+[![extras: X11 for games · KVM for Android](https://img.shields.io/badge/extras-X11%20for%20games%20%C2%B7%20KVM%20for%20Android-d97706)](#requirements)
+[![run: ./project.sh start](https://img.shields.io/badge/run-.%2Fproject.sh%20start-333333?logo=gnubash&logoColor=white)](#usage)
+[![lint: ShellCheck](https://img.shields.io/badge/lint-ShellCheck-4b5563)](CONTRIBUTING.md)
+[![Conventional Commits: 1.0.0](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](CONTRIBUTING.md#commits)
+[![Last commit](https://img.shields.io/github/last-commit/aljazmc/docker-dev-scripts?logo=github&logoColor=white)](https://github.com/aljazmc/docker-dev-scripts/commits/main)
 
 **Development environments in Docker, one command each.** Pick one of 19, for
 languages, mobile apps, games and the web. `./project.sh start` builds it,
