@@ -245,7 +245,7 @@ start() {
             devDependencies.concurrently=10.1.0 \
             devDependencies.laravel-vite-plugin=3.2.1 \
             devDependencies.tailwindcss=4.3.5 \
-            devDependencies.vite=8.4.2 \
+            devDependencies.vite=8.4.4 \
             optionalDependencies.@laravel/multiplex=0.4.5
 
     fi
