@@ -289,6 +289,8 @@ start() {
         docker compose run --rm --no-deps drupal composer config \
             allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
         docker compose run --rm --no-deps drupal composer require --dev drupal/coder:9.0.1
+        ## the project locks 8.8.0, which has a security hole (GHSA-jxpx-53gf-mvvw)
+        docker compose run --rm --no-deps drupal composer update guzzlehttp/guzzle:8.8.1
 
     else
 
