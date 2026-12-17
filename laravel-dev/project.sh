@@ -147,7 +147,7 @@ ${PORT_BASE:+## PORT_BASE=$PORT_BASE
             - database
 
     node:
-        image: aljazmc/node-alpine:26.13.1
+        image: aljazmc/node-alpine:26.15.0
         working_dir: "$PWD"
         volumes:
             - .:$PWD
