@@ -108,7 +108,7 @@ compose() {
 ${PORT_BASE:+## PORT_BASE=$PORT_BASE
 }services:
     composer:
-        image: composer:2.11.3
+        image: composer:2.11.4
         command: [ composer, install ]
         volumes:
             - .:/app

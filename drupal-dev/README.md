@@ -42,7 +42,7 @@ docker compose run --rm drupal phpcs
 
 ## Image
 
-`drupal` is built from `drupal:12.0.0-php8.5-apache-trixie` with the MariaDB client for Drush, PHP's development settings and OPcache checking for changed files on every request. The project directory is mounted at `/opt/drupal`, so its `web/` is the document root.
+`drupal` is built from `drupal:12.0.1-php8.5-apache-trixie` with the MariaDB client for Drush, PHP's development settings and OPcache checking for changed files on every request. The project directory is mounted at `/opt/drupal`, so its `web/` is the document root.
 
 On GNU/Linux the containers that write to this directory run with your user and group id, so the files they create are owned by you. `clean` makes `web/sites/default`, which Drupal makes read-only, writable before removing it.
 
