@@ -271,7 +271,7 @@ start() {
         ## composer create-project needs an empty directory
         rm -rf drupal
         docker compose run --rm --no-deps drupal composer create-project \
-            --no-install --no-interaction drupal/recommended-project drupal 12.0.0
+            --no-install --no-interaction drupal/recommended-project drupal 12.0.1
         cp -a drupal/. .
         rm -rf drupal
 
@@ -279,10 +279,10 @@ start() {
 
         ## the project asks for any ^12 of these
         docker compose run --rm --no-deps drupal composer require --no-update \
-            drupal/core-composer-scaffold:12.0.0 \
-            drupal/core-project-message:12.0.0 \
-            drupal/core-recipe-unpack:12.0.0 \
-            drupal/core-recommended:12.0.0
+            drupal/core-composer-scaffold:12.0.1 \
+            drupal/core-project-message:12.0.1 \
+            drupal/core-recipe-unpack:12.0.1 \
+            drupal/core-recommended:12.0.1
         ## the first Drush for Drupal 12; its code generator has no release for it yet
         docker compose run --rm --no-deps drupal composer require \
             drush/drush:15.0.0-rc1 chi-teck/drupal-code-generator:4.x-dev#ee02eb9

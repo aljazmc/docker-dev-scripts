@@ -9,7 +9,7 @@ PROJECT_UID=$(id -u)
 PROJECT_GID=$(id -g)
 PROJECT_GROUPS=$({ id -G; stat -c %g /dev/dri/* /dev/kvm /dev/snd/* || true; } 2>/dev/null | tr ' ' '\n' | sort -un \
     | sed "/^0\?$/d; /^$PROJECT_GID$/d" | sed 's/.*/\\n\\1    - "&"/' | tr -d '\n') ## your groups and those of the GPU, KVM and sound devices, as group_add lines for composehack
-PHP_VERSION=8.6.0
+PHP_VERSION=8.6.1
 
 ## Functions
 
@@ -367,7 +367,7 @@ EOF
 EOF
 
         docker compose run --rm composer require --dev \
-            phpunit/phpunit:13.5.2 \
+            phpunit/phpunit:13.5.4 \
             spatie/phpunit-watcher:1.25.0 \
             squizlabs/php_codesniffer:4.0.4
 

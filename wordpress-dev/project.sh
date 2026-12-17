@@ -9,7 +9,7 @@ PROJECT_UID=$(id -u)
 PROJECT_GID=$(id -g)
 PROJECT_GROUPS=$({ id -G; stat -c %g /dev/dri/* /dev/kvm /dev/snd/* || true; } 2>/dev/null | tr ' ' '\n' | sort -un \
     | sed "/^0\?$/d; /^$PROJECT_GID$/d" | sed 's/.*/\\n\\1    - "&"/' | tr -d '\n') ## your groups and those of the GPU, KVM and sound devices, as group_add lines for composehack
-PHP_VERSION=8.6.0
+PHP_VERSION=8.6.1
 WORDPRESS_VERSION=7.2.0
 WPCLI_VERSION=3.0.1
 YARN_VERSION=4.19.0
@@ -431,7 +431,7 @@ start() {
             wp-coding-standards/wpcs:3.4.1 \
             sirbrillig/phpcs-variable-analysis:3.0.0 \
             phpcompatibility/phpcompatibility-wp:2.1.8 \
-            phpunit/phpunit:13.5.2 \
+            phpunit/phpunit:13.5.4 \
             spatie/phpunit-watcher:1.25.0
         cp vendor/wp-coding-standards/wpcs/phpcs.xml.dist.sample phpcs.xml
 

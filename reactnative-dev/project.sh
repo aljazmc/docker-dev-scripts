@@ -196,7 +196,7 @@ reactnative() {
     fi
 
     if [[ ! -f app/package.json ]]; then
-        mate-terminal -- sh -c "docker compose run --rm android sh -c 'yes | npx @react-native-community/cli@21.1.2 init app --version 0.89.0'"
+        mate-terminal -- sh -c "docker compose run --rm android sh -c 'yes | npx @react-native-community/cli@21.1.2 init app --version 0.89.1'"
         sleep 60
     fi
 

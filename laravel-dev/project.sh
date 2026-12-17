@@ -9,7 +9,7 @@ PROJECT_UID=$(id -u)
 PROJECT_GID=$(id -g)
 PROJECT_GROUPS=$({ id -G; stat -c %g /dev/dri/* /dev/kvm /dev/snd/* || true; } 2>/dev/null | tr ' ' '\n' | sort -un \
     | sed "/^0\?$/d; /^$PROJECT_GID$/d" | sed 's/.*/\\n\\1    - "&"/' | tr -d '\n') ## your groups and those of the GPU, KVM and sound devices, as group_add lines for composehack
-PHP_VERSION=8.6.0
+PHP_VERSION=8.6.1
 
 ## Functions
 
@@ -230,16 +230,16 @@ start() {
 
         ## the project asks for ranges of these
         docker compose run --rm composer require --no-update \
-            laravel/framework:13.46.0 \
+            laravel/framework:13.48.0 \
             laravel/tinker:3.2.0
         docker compose run --rm composer require --no-update --dev \
             fakerphp/faker:1.24.1 \
             laravel/pail:1.3.0 \
             laravel/pao:1.1.6 \
-            laravel/pint:1.32.3 \
+            laravel/pint:1.33.0 \
             mockery/mockery:1.6.15 \
             nunomaduro/collision:8.9.6 \
-            phpunit/phpunit:12.5.45
+            phpunit/phpunit:12.5.50
         docker compose run --rm node npm pkg set \
             devDependencies.@tailwindcss/vite=4.3.5 \
             devDependencies.concurrently=10.1.0 \
