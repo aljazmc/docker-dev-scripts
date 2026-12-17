@@ -6,7 +6,7 @@ Dockerized development environment for the [Django](https://www.djangoproject.co
 
 ```sh
 ./project.sh start   # build the image, generate the project, migrate and start the services
-./project.sh clean   # remove the containers, images, volumes and all files here; asks first, unless called with --force
+./project.sh clean   # remove the containers, images, volumes and all files here
 ```
 
 `<name>` is the name of the directory that contains `project.sh`, e.g. `django-dev` (`PROJECT_NAME` in `project.sh`).

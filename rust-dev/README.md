@@ -6,7 +6,7 @@ Dockerized development environment for [Rust](https://www.rust-lang.org).
 
 ```sh
 ./project.sh start   # build the image, generate hello.rs if it is missing, compile and run it
-./project.sh clean   # remove the containers, images, volumes and all files here; asks first, unless called with --force
+./project.sh clean   # remove the containers, images, volumes and all files here
 ```
 
 `./project.sh start`:

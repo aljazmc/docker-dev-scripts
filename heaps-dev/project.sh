@@ -39,49 +39,24 @@ USER=heaps
 
 ## Functions
 
-generated() {
+clean() {
+
+    if [[ ! project.sh -ef $0 ]]; then
+        echo "clean removes the files of the current directory, so run it in the one of project.sh." >&2
+        exit 1
+    fi
+
+    if [[ -f docker-compose.yml ]]; then
+        docker compose down -v --rmi all --remove-orphans
+    fi
 
     find . -mindepth 1 -maxdepth 1 \
         | sed "
             /Dockerfile/d;
             /project.sh/d;
             /README.md/d;
-        "
-
-}
-
-confirm() {
-
-    if [[ ! project.sh -ef $0 ]]; then
-        echo "clean removes the files of the current directory, so run it in the one of project.sh." >&2
-        return 1
-    fi
-
-    [[ $1 == --force ]] && return
-
-    echo "clean removes the containers, images and volumes (with the databases) of this environment,"
-    echo "and these files in $PWD:"
-    generated | sort
-
-    if [[ ! -t 0 ]]; then
-        echo "Nothing removed: run ./project.sh clean --force to remove them without being asked." >&2
-        return 1
-    fi
-
-    read -r -p "Type yes to remove them: "
-    [[ $REPLY == yes ]] || { echo "Nothing removed." >&2; return 1; }
-
-}
-
-clean() {
-
-    confirm "${1:-}" || exit 1
-
-    if [[ -f docker-compose.yml ]]; then
-        docker compose down -v --rmi all --remove-orphans
-    fi
-
-    generated | xargs -I {} rm -rf {}
+        " \
+        | xargs -I {} rm -rf {}
 
 }
 

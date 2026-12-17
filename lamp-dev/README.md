@@ -7,7 +7,7 @@ Dockerized LAMP (Linux, Apache, MariaDB, PHP) development environment.
 ```sh
 ./project.sh start      # build the image, generate the project, run the tests and start the services
 ./project.sh autoload   # regenerate the optimized Composer autoloader
-./project.sh clean      # remove the containers, images, volumes and all files here; asks first, unless called with --force
+./project.sh clean      # remove the containers, images, volumes and all files here
 ```
 
 `<name>` is the name of the directory that contains `project.sh`, e.g. `lamp-dev` (`PROJECT_NAME` in `project.sh`).

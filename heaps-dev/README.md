@@ -10,7 +10,7 @@ Dockerized development environment for [Heaps](https://heaps.io) games running o
 ./project.sh bundleforwindows   # dist/<name>-windows-x86_64.zip
 ./project.sh bundleformac       # dist/<name>-macos.zip
 ./project.sh makebundles        # dist/<name>-linux-x86_64.sh, dist/<name>-windows-x86_64.exe and dist/<name>-macos.dmg from the bundles above
-./project.sh clean              # remove the containers, images, volumes and all files here; asks first, unless called with --force
+./project.sh clean              # remove the containers, images, volumes and all files here
 ```
 
 `project.sh` runs only on GNU/Linux. The container runs with your user and group id, so generated files are owned by you.

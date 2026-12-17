@@ -6,7 +6,7 @@ Dockerized development environment for [React Native](https://reactnative.dev) a
 
 ```sh
 ./project.sh start   # build the image, download the SDK, generate the app and run it in the emulator
-./project.sh clean   # remove the containers, images, volumes and all files here; asks first, unless called with --force
+./project.sh clean   # remove the containers, images, volumes and all files here
 ```
 
 `project.sh` runs only on GNU/Linux. The host needs `/dev/kvm` (hardware virtualization enabled) for the emulator, and `mate-terminal`, in which the long-running steps are started.

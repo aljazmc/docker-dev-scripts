@@ -58,9 +58,8 @@ every change, whoever makes it:
 - **Pin every version**, of images, tools and packages. `latest` is not a
   version.
 - **`start` can run twice.** It never overwrites a file that exists.
-- **`clean` asks first.** Copy `generated()`, `confirm()` and `clean()` from
-  another environment as they are. They delete people's files, so this is no
-  place to be creative.
+- **`clean` doesn't ask.** Copy `clean()` from another environment as it is. It
+  deletes people's files, so this is no place to be creative.
 - **Files belong to the user.** On GNU/Linux, containers that write to the
   directory run with the user's own id, never as root.
 - **Ports follow `PORT_BASE`**, in a row, for everything a web environment

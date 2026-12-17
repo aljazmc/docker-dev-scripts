@@ -6,7 +6,7 @@ Dockerized development environment for [OCaml](https://ocaml.org) with [opam](ht
 
 ```sh
 ./project.sh start   # build the image, set up opam, generate, build and run the project
-./project.sh clean   # remove the containers, images, volumes and all files here; asks first, unless called with --force
+./project.sh clean   # remove the containers, images, volumes and all files here
 ```
 
 `project.sh` runs only on GNU/Linux. `./project.sh start`:

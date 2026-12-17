@@ -88,9 +88,9 @@ Run the commands in the directory of the environment.
 > [!CAUTION]
 > `./project.sh clean` removes **your own files and databases too**: everything in
 > the directory of the environment except `project.sh`, `Dockerfile` and `README.md`,
-> and its containers, volumes and images. It lists the files and asks first, unless
-> you add `--force`. Images that other projects share, such as `mariadb`, go as
-> well; Docker downloads them again when needed.
+> and its containers, volumes and images. It doesn't ask first. Images that other
+> projects share, such as `mariadb`, go as well; Docker downloads them again when
+> needed.
 
 ### Ports
 
@@ -136,7 +136,6 @@ run `./project.sh start` again.
 | `port is already allocated` | Stop what uses the port, or choose others with `PORT_BASE`, see [Ports](#ports). |
 | `PORT_BASE must be a number from 1024 to 65534` | Choose a number in that range. |
 | `docker-compose.yml was made with …, not with PORT_BASE=…` | The ports are set on the first start. Leave `PORT_BASE` out to keep them, or `clean` and start over. |
-| `Nothing removed: run ./project.sh clean --force` | Without a terminal, `clean` can't ask you. `--force` removes everything without asking. |
 | The image builds slowly, or a package fails to download | snapshot.debian.org is slow at times. Run `start` again. |
 | `services.….devices must be a array` | `docker-compose.yml` comes from an older `project.sh`. Delete it and start again. |
 | `NVIDIA GPU found, but NVIDIA Container Toolkit is not installed` | Only a warning. To use the GPU, install the [toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html), delete `docker-compose.yml` and start again. |

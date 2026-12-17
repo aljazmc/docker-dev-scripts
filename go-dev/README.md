@@ -6,7 +6,7 @@ Dockerized development environment for [Go](https://go.dev).
 
 ```sh
 ./project.sh start   # build the image, generate main.go if it is missing, build and run it
-./project.sh clean   # remove the containers, images, volumes and all files here; asks first, unless called with --force
+./project.sh clean   # remove the containers, images, volumes and all files here
 ```
 
 `./project.sh start`:

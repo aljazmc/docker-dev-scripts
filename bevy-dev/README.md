@@ -9,7 +9,7 @@ Dockerized development environment for the [Bevy](https://bevy.org) game engine.
 ./project.sh bundleforlinux     # dist/<name>-linux-x86_64.tar.gz
 ./project.sh bundleforwindows   # dist/<name>-windows-x86_64.zip
 ./project.sh makebundles        # dist/<name>-linux-x86_64.sh and dist/<name>-windows-x86_64.exe from the bundles above
-./project.sh clean              # remove the containers, images, volumes and all files here; asks first, unless called with --force
+./project.sh clean              # remove the containers, images, volumes and all files here
 ```
 
 `project.sh` runs only on GNU/Linux. The container runs with your user and group id, so generated files are owned by you.

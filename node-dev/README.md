@@ -6,7 +6,7 @@ Dockerized development environment for [Node.js](https://nodejs.org) with [Yarn]
 
 ```sh
 ./project.sh start   # build the image, create package.json or install its dependencies
-./project.sh clean   # remove the containers, images, volumes and all files here; asks first, unless called with --force
+./project.sh clean   # remove the containers, images, volumes and all files here
 ```
 
 `./project.sh start`:

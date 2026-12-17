@@ -6,7 +6,7 @@ Dockerized development environment for [Python](https://www.python.org).
 
 ```sh
 ./project.sh start   # build the image, generate hello.py if it is missing, compile and run it
-./project.sh clean   # remove the containers, images, volumes and all files here; asks first, unless called with --force
+./project.sh clean   # remove the containers, images, volumes and all files here
 ```
 
 `./project.sh start`:

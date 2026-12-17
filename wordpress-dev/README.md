@@ -7,7 +7,7 @@ Dockerized development environment for [WordPress](https://wordpress.org) themes
 ```sh
 ./project.sh start      # generate the project, install the dependencies, start and install WordPress
 ./project.sh autoload   # regenerate the optimized Composer autoloader
-./project.sh clean      # remove the containers, images, volumes and all files here; asks first, unless called with --force
+./project.sh clean      # remove the containers, images, volumes and all files here
 ```
 
 `<name>` is the name of the directory that contains `project.sh`, e.g. `wordpress-dev` (`PROJECT_NAME` in `project.sh`).
