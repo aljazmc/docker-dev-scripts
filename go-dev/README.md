@@ -15,7 +15,7 @@ Dockerized development environment for [Go](https://go.dev).
 2. builds it with `go build`
 3. runs it in the `go` container and prints the container's environment variables
 
-Existing files are not overwritten, so you can develop your own project in their place.
+Existing files are never overwritten, so the example can be replaced with your own project.
 
 On GNU/Linux the containers that write to this directory run with your user and group id, so the files they create are owned by you.
 

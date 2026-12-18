@@ -17,7 +17,7 @@ Dockerized development environment for [Heaps](https://heaps.io) games running o
 
 `<name>` is the name of the directory that contains `project.sh`, e.g. `heaps-dev` (`PROJECT_NAME` in `project.sh`). It names the compiled game (`<name>.hl`), the bundles and the window title. Use lowercase letters, digits and dashes, as the name is used in file names.
 
-Existing files are not overwritten, so you can develop your own game in their place.
+Existing files are never overwritten, so the example can be replaced with your own game.
 
 Run `./project.sh start` once before bundling. Each bundle recompiles `<name>.hl` and packs it together with the HashLink runtime as `hlboot.dat`. If a `res/` directory exists, it is copied into the bundle.
 
@@ -25,7 +25,7 @@ Run `./project.sh start` once before bundling. Each bundle recompiles `<name>.hl
 
 - `compile.hxml`: compiles `src/` to `<name>.hl`
 - `src/Main.hx`: sets up the app: window title and size, and adds the `Hello` scene object. The scene always shows a 960x540 area scaled to fit the window (`LetterBox`), so the layout does not depend on the window size.
-- `src/Hello.hx`: the greeting in the middle of the scene. Add further parts of the game as classes of their own.
+- `src/Hello.hx`: the greeting in the middle of the scene. Add further parts of the game as separate classes.
 - `res/`: resources for `hxd.Res`, embedded into `<name>.hl` at compile time (`hxd.Res.initEmbed()`)
 
 ## Image
@@ -42,10 +42,10 @@ docker compose run --rm heaps bash
 
 The first `./project.sh start` looks for a GPU on the host and writes `docker-compose.yml` accordingly. The file is not regenerated: delete it and run `./project.sh start` again after adding or removing a GPU or installing the NVIDIA toolkit.
 
-- **Intel and AMD (Mesa):** the `heaps` container gets `/dev/dri`. On laptops with an additional AMD GPU, `DRI_PRIME` selects that one.
+- **Intel and AMD (Mesa):** the `heaps` container is given access to `/dev/dri`. On laptops with an additional AMD GPU, `DRI_PRIME` selects that one.
 - **NVIDIA (proprietary driver):** the host needs the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html). The GPU is reserved for the container and used for OpenGL and Vulkan, also on laptops with PRIME render offload. Without the toolkit, `project.sh` prints a warning and the container uses the other GPU or software rendering.
-- **Display:** windows open on the host's X server. The container gets `DISPLAY`, `/tmp/.X11-unix` and the X authority file (`$XAUTHORITY`, or else `~/.Xauthority`). Both variables are read each time the container starts, so it keeps working after you log in again.
-- **Sound:** goes to the host's PipeWire or PulseAudio through `/run/user/<uid>`.
+- **Display:** windows open on the host's X server. The container receives `DISPLAY`, `/tmp/.X11-unix` and the X authority file (`$XAUTHORITY`, or else `~/.Xauthority`). Both variables are read each time the container starts, so it continues to work after you log in again.
+- **Sound:** is routed to the host's PipeWire or PulseAudio through `/run/user/<uid>`.
 
 The X authority file, `/etc/machine-id`, `/dev/dri` and `/dev/snd` are mounted only if they exist on the host.
 
@@ -112,7 +112,7 @@ When you distribute a bundle, include the license notices of the bundled third-p
 
 - HashLink, libuv, libwinpthread, libffi, Wayland client libraries, libdecor: MIT
 - SDL3, zlib, libpng: zlib/libpng license
-- OpenAL Soft: LGPL-2.1. It stays a separate, replaceable library (`libopenal.so.1`, `OpenAL32.dll`, `libopenal.1.dylib`), which LGPL requires.
+- OpenAL Soft: LGPL-2.1. It remains a separate, replaceable library (`libopenal.so.1`, `OpenAL32.dll`, `libopenal.1.dylib`), which LGPL requires.
 - libstdc++, libgcc: GPL-3.0 with the GCC Runtime Library Exception, which allows shipping them with any program
 - Mbed TLS: Apache-2.0
 - libvorbis, libogg, libjpeg-turbo, libsndio, libbsd, libmd: BSD-style

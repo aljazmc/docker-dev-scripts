@@ -17,7 +17,7 @@ Dockerized development environment for the [Django](https://www.djangoproject.co
 | Admin   | http://localhost:8000/admin | `<name>` / `<name>`             |
 | Adminer | http://localhost:8080       | PostgreSQL, `<name>` / `<name>` |
 
-To run it next to another environment, choose other ports with `PORT_BASE=9000 ./project.sh start`: Django on 9000 and Adminer on 9001. `docker-compose.yml` keeps them, so you need `PORT_BASE` only the first time.
+To run it alongside another environment, choose other ports with `PORT_BASE=9000 ./project.sh start`: Django on 9000 and Adminer on 9001. `docker-compose.yml` records them, so `PORT_BASE` is needed only on the first start.
 
 `./project.sh start`:
 
@@ -26,7 +26,7 @@ To run it next to another environment, choose other ports with `PORT_BASE=9000 .
 3. applies the migrations, creates the superuser if it does not exist and runs the tests
 4. starts `runserver` and Adminer
 
-Existing files are not overwritten, so you can develop your own project in their place. Add packages to `requirements.txt` and run `./project.sh start` again to install them. The site starts once the database is ready.
+Existing files are never overwritten, so the example can be replaced with your own project. Add packages to `requirements.txt` and run `./project.sh start` again to install them. The site starts once the database is ready.
 
 Run other commands in the `django` container, e.g.:
 

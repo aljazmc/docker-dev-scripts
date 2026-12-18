@@ -22,7 +22,7 @@ The host needs `/dev/kvm` (hardware virtualization enabled) for the emulator, an
 
 ## Image
 
-Based on `debian:13.8` with `default-jdk`, QEMU, `android-udev-rules` and the X11, sound and GPU libraries the emulator needs. The container uses the host's network and gets `/dev/kvm` and `/dev/snd`.
+Based on `debian:13.8` with `default-jdk`, QEMU, `android-udev-rules` and the X11, sound and GPU libraries the emulator needs. The container uses the host's network and is given access to `/dev/kvm` and `/dev/snd`.
 
 A shell in the container, with this directory as the home directory:
 
@@ -34,10 +34,10 @@ docker compose run --rm android bash
 
 The first `./project.sh start` looks for a GPU on the host and writes `docker-compose.yml` accordingly. The file is not regenerated: delete it and run `./project.sh start` again after adding or removing a GPU or installing the NVIDIA toolkit.
 
-- **Intel and AMD (Mesa):** the `android` container gets `/dev/dri`. On laptops with an additional AMD GPU, `DRI_PRIME` selects that one.
+- **Intel and AMD (Mesa):** the `android` container is given access to `/dev/dri`. On laptops with an additional AMD GPU, `DRI_PRIME` selects that one.
 - **NVIDIA (proprietary driver):** the host needs the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html). The GPU is reserved for the container and used for OpenGL and Vulkan, also on laptops with PRIME render offload. Without the toolkit, `project.sh` prints a warning and the container uses the other GPU or software rendering.
-- **Display:** windows open on the host's X server. The container gets `DISPLAY`, `/tmp/.X11-unix` and the X authority file (`$XAUTHORITY`, or else `~/.Xauthority`). Both variables are read each time the container starts, so it keeps working after you log in again.
-- **Sound:** goes to the host's PipeWire or PulseAudio through `/run/user/<uid>`.
+- **Display:** windows open on the host's X server. The container receives `DISPLAY`, `/tmp/.X11-unix` and the X authority file (`$XAUTHORITY`, or else `~/.Xauthority`). Both variables are read each time the container starts, so it continues to work after you log in again.
+- **Sound:** is routed to the host's PipeWire or PulseAudio through `/run/user/<uid>`.
 
 The X authority file, `/etc/machine-id`, `/dev/dri` and `/dev/snd` are mounted only if they exist on the host.
 

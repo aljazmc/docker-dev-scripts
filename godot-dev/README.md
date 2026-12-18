@@ -17,7 +17,7 @@ Dockerized development environment for [Godot](https://godotengine.org) 4.8 with
 
 `<name>` is the name of the directory that contains `project.sh`, e.g. `godot-dev` (`PROJECT_NAME` in `project.sh`). It names the Godot project (`config/name`), the C# project and assembly, the exported executables, the bundles and the window title. Use lowercase letters, digits and dashes, as the name is used in file names.
 
-Existing files are not overwritten, so you can develop your own game in their place.
+Existing files are never overwritten, so the example can be replaced with your own game.
 
 Run `./project.sh start` once before bundling. Bundles are exported with the official Godot export templates, which are installed in the image. The first bundle also:
 
@@ -32,7 +32,7 @@ Each bundle contains a self-contained .NET runtime (`data_<name>_*` folder), so 
 - `project.godot`: the project settings. The viewport is 960x540 and scaled to fit the window (`canvas_items` stretch mode), so the layout does not depend on the window size.
 - `<name>.csproj`: the C# project
 - `main.tscn` and `Main.cs`: the main scene, which adds the `Hello` node
-- `Hello.cs`: a label with the greeting in the middle of the viewport. Add further parts of the game as nodes or scenes of their own.
+- `Hello.cs`: a label with the greeting in the middle of the viewport. Add further parts of the game as separate nodes or scenes.
 
 ## Image
 
@@ -48,10 +48,10 @@ docker compose run --rm godot bash
 
 The first `./project.sh start` looks for a GPU on the host and writes `docker-compose.yml` accordingly. The file is not regenerated: delete it and run `./project.sh start` again after adding or removing a GPU or installing the NVIDIA toolkit.
 
-- **Intel and AMD (Mesa):** the `godot` container gets `/dev/dri`. On laptops with an additional AMD GPU, `DRI_PRIME` selects that one.
+- **Intel and AMD (Mesa):** the `godot` container is given access to `/dev/dri`. On laptops with an additional AMD GPU, `DRI_PRIME` selects that one.
 - **NVIDIA (proprietary driver):** the host needs the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html). The GPU is reserved for the container and used for OpenGL and Vulkan, also on laptops with PRIME render offload. Without the toolkit, `project.sh` prints a warning and the container uses the other GPU or software rendering.
-- **Display:** windows open on the host's X server. The container gets `DISPLAY`, `/tmp/.X11-unix` and the X authority file (`$XAUTHORITY`, or else `~/.Xauthority`). Both variables are read each time the container starts, so it keeps working after you log in again.
-- **Sound:** goes to the host's PipeWire or PulseAudio through `/run/user/<uid>`.
+- **Display:** windows open on the host's X server. The container receives `DISPLAY`, `/tmp/.X11-unix` and the X authority file (`$XAUTHORITY`, or else `~/.Xauthority`). Both variables are read each time the container starts, so it continues to work after you log in again.
+- **Sound:** is routed to the host's PipeWire or PulseAudio through `/run/user/<uid>`.
 
 The X authority file, `/etc/machine-id`, `/dev/dri` and `/dev/snd` are mounted only if they exist on the host.
 
@@ -63,7 +63,7 @@ The X authority file, `/etc/machine-id`, `/dev/dri` and `/dev/snd` are mounted o
 - `dist/<name>-windows-x86_64.exe` is a silent NSIS installer doing the same in the user's temporary directory. It needs no administrator rights.
 - `dist/<name>-macos.dmg` is a disk image with the app from `<name>-macos.zip` and a link to `Applications`, the usual way to install a Mac app: open it and drag the app onto `Applications`. The image is not compressed, so it is larger than the zip.
 
-The requirements are the same as under [Running the bundles](#running-the-bundles), and these files are not signed either. Godot keeps saved data in `user://`, which is in the user's data directory, so it persists although the game runs from a temporary directory.
+The requirements are the same as under [Running the bundles](#running-the-bundles), and these files are not signed either. Godot keeps saved data in `user://`, which is in the user's data directory, so it persists even though the game runs from a temporary directory.
 
 ## Running the bundles
 

@@ -18,7 +18,7 @@ Dockerized development environment for the [Joomla!](https://www.joomla.org) con
 | Administrator | http://localhost/administrator | `<name>` / `<name>-password` |
 | phpMyAdmin    | http://localhost:8080          | `root` / `<name>`            |
 
-To run it next to another environment, choose other ports with `PORT_BASE=9000 ./project.sh start`: the site on 9000 and phpMyAdmin on 9001. `docker-compose.yml` keeps them, so you need `PORT_BASE` only the first time.
+To run it alongside another environment, choose other ports with `PORT_BASE=9000 ./project.sh start`: the site on 9000 and phpMyAdmin on 9001. `docker-compose.yml` records them, so `PORT_BASE` is needed only on the first start.
 
 On the first run `./project.sh start`:
 

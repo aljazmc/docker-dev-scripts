@@ -18,7 +18,7 @@ Dockerized development environment for [WordPress](https://wordpress.org) themes
 | Administration | http://localhost/wp-admin | `<name>` / `<name>` |
 | phpMyAdmin     | http://localhost:8080     | `root` / `<name>`   |
 
-To run it next to another environment, choose other ports with `PORT_BASE=9000 ./project.sh start`: the site on 9000 and phpMyAdmin on 9001. `docker-compose.yml` keeps them, so you need `PORT_BASE` only the first time.
+To run it alongside another environment, choose other ports with `PORT_BASE=9000 ./project.sh start`: the site on 9000 and phpMyAdmin on 9001. `docker-compose.yml` records them, so `PORT_BASE` is needed only on the first start.
 
 On the first run (no `src/` yet) `./project.sh start`:
 
@@ -26,7 +26,7 @@ On the first run (no `src/` yet) `./project.sh start`:
 2. runs `yarn init` (and removes the `README.md`, `.git`, `.editorconfig` and `.gitattributes` it would add, if they did not exist before)
 3. writes `composer.json` and `phpunit.xml`, and installs PHP_CodeSniffer with the [WordPress coding standards](https://github.com/WordPress/WordPress-Coding-Standards), PHPCompatibilityWP, VariableAnalysis, PHPUnit and PHPUnit Watcher. `phpcs.xml` is copied from the WPCS sample.
 
-On later runs it runs `composer install` and `yarn install` instead. It then starts WordPress, which copies its files into this directory, and installs it with WP-CLI. The site starts once the database is ready.
+On subsequent runs it runs `composer install` and `yarn install` instead. It then starts WordPress, which copies its files into this directory, and installs it with WP-CLI. The site starts once the database is ready.
 
 The tool containers (`composer`, `node`, `php`, `phpdoc`, `phpunit`, `phpunit-watcher` and `wpcli`) run only when you call them with `docker compose run --rm <service>`; `docker compose up -d` does not start them, as they are in the `tools` profile. For example:
 
@@ -38,7 +38,7 @@ docker compose run --rm node yarn add -D sass
 docker compose run --rm wpcli wp plugin list
 ```
 
-`PHP_VERSION` in `project.sh` sets the PHP version of all PHP images (`wordpress:php8.6-apache`, `wordpress:cli-php8.6`) and of Composer's dependency resolution.
+`PHP_VERSION` in `project.sh` sets the PHP version of all PHP images (`wordpress:7.2.0-php8.6-apache`, `wordpress:cli-3.0.1-php8.6`) and of Composer's dependency resolution.
 
 On GNU/Linux the containers that write to this directory run with your user and group id, so the files they create are owned by you.
 

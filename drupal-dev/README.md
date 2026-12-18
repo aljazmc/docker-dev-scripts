@@ -18,7 +18,7 @@ Dockerized development environment for the [Drupal](https://www.drupal.org) cont
 
 Log in at `/user/login`: until you choose another front page, Drupal shows visitors *Access denied*.
 
-To run it next to another environment, choose other ports with `PORT_BASE=9000 ./project.sh start`: the site on 9000 and phpMyAdmin on 9001. `docker-compose.yml` keeps them, so you need `PORT_BASE` only the first time.
+To run it alongside another environment, choose other ports with `PORT_BASE=9000 ./project.sh start`: the site on 9000 and phpMyAdmin on 9001. `docker-compose.yml` records them, so `PORT_BASE` is needed only on the first start.
 
 On the first run (no `composer.json` yet) `./project.sh start` generates:
 
@@ -26,11 +26,11 @@ On the first run (no `composer.json` yet) `./project.sh start` generates:
 - `install.php`, which installs Drupal with the standard profile and the passwords above
 - `phpcs.xml` for `web/modules/custom` and `web/themes/custom`
 
-On later runs it runs `composer install` instead. Once the database is ready, and if it is empty, `install.php` installs the standard profile.
+On subsequent runs it runs `composer install` instead. Once the database is ready, and if it is empty, `install.php` installs the standard profile.
 
-Drush 15 has no command `drush` of its own any more: it adds its commands, such as `dr config:export`, to the one of Drupal. It is a release candidate, as the stable Drush 13 doesn't work with Drupal 12.
+Drush 15 no longer provides a separate `drush` command: it adds its commands, such as `dr config:export`, to Drupal's own `dr` command. It is a release candidate, as the stable Drush 13 does not support Drupal 12.
 
-Existing files are not overwritten, so you can develop your own project in their place.
+Existing files are never overwritten, so the example can be replaced with your own project.
 
 Composer, Drupal's command `dr` and PHP_CodeSniffer run in the `drupal` container. For example:
 

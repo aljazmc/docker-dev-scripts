@@ -16,7 +16,7 @@ Dockerized development environment for the [Laravel](https://laravel.com) web fr
 | Laravel    | http://localhost      |                   |
 | phpMyAdmin | http://localhost:8080 | `root` / `<name>` |
 
-To run it next to another environment, choose other ports with `PORT_BASE=9000 ./project.sh start`: the site on 9000 and phpMyAdmin on 9001. `docker-compose.yml` keeps them, so you need `PORT_BASE` only the first time.
+To run it alongside another environment, choose other ports with `PORT_BASE=9000 ./project.sh start`: the site on 9000 and phpMyAdmin on 9001. `docker-compose.yml` records them, so `PORT_BASE` is needed only on the first start.
 
 `./project.sh start`:
 
@@ -27,7 +27,7 @@ To run it next to another environment, choose other ports with `PORT_BASE=9000 .
 5. installs the npm packages and builds the frontend assets with Vite
 6. starts the services
 
-Existing files are not overwritten, so you can develop your own application in their place.
+Existing files are never overwritten, so the example can be replaced with your own application.
 
 The tool containers (`composer` and `node`) run only when you call them with `docker compose run --rm <service>`; `docker compose up -d` does not start them, as they are in the `tools` profile. Artisan runs in the `laravel` container. For example:
 
@@ -42,7 +42,7 @@ docker compose run --rm node npm run dev
 
 ## Image
 
-`laravel` is built from `php:8.6-apache-trixie` with the `mysqli` and `pdo_mysql` extensions, `mod_rewrite`, the document root in `public/` and PHP's development settings. `PHP_VERSION` in `project.sh` sets the PHP version of the image and of Composer's dependency resolution.
+`laravel` is built from `php:8.6.1-apache-trixie` with the `mysqli` and `pdo_mysql` extensions, `mod_rewrite`, the document root in `public/` and PHP's development settings. `PHP_VERSION` in `project.sh` sets the PHP version of the image and of Composer's dependency resolution.
 
 On GNU/Linux the containers that write to this directory run with your user and group id, so the files they create are owned by you.
 

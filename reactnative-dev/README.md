@@ -16,7 +16,7 @@ Dockerized development environment for [React Native](https://reactnative.dev) a
 1. generates `docker-compose.yml` with your user and group id, so generated files are owned by you
 2. on the first run downloads into `sdk/`: the Android command-line tools, Gradle and the Kotlin compiler (`CMDLINE_TOOLS_VERSION`, `GRADLE_VERSION`, `KOTLIN_VERSION` in `project.sh`), and with `sdkmanager` the build tools, platform tools, CMake, NDK, emulator, the `android-37.0` platform and the `SYSTEM_IMAGE` system image. It then creates an Android virtual device named `1`.
 3. creates the app in `app/` with `npx @react-native-community/cli init app` if it does not exist yet
-4. starts, each in a new `mate-terminal` window and a minute apart: the emulator, the Metro bundler (`react-native start`) and `npx react-native run-android`, which builds the app and installs it in the emulator
+4. starts the following, each in a new `mate-terminal` window and one minute apart: the emulator, the Metro bundler (`react-native start`) and `npx react-native run-android`, which builds the app and installs it in the emulator
 
 The first time, Android asks whether the app may connect to nearby devices. Choose *Allow*: the app loads its code from Metro over the local network.
 
@@ -24,7 +24,7 @@ The first time, Android asks whether the app may connect to nearby devices. Choo
 
 ## Image
 
-Based on `debian:13.8` with Node.js (`NODE_VERSION` in `Dockerfile`, verified with the release keys), Corepack, `default-jdk`, QEMU, `android-udev-rules` and the X11, sound and GPU libraries the emulator needs. The container uses the host's network and gets `/dev/kvm` and `/dev/snd`.
+Based on `debian:13.8` with Node.js (`NODE_VERSION` in `Dockerfile`, verified with the release keys), Corepack, `default-jdk`, QEMU, `android-udev-rules` and the X11, sound and GPU libraries the emulator needs. The container uses the host's network and is given access to `/dev/kvm` and `/dev/snd`.
 
 A shell in the container, with this directory as the home directory:
 
@@ -36,10 +36,10 @@ docker compose run --rm android bash
 
 The first `./project.sh start` looks for a GPU on the host and writes `docker-compose.yml` accordingly. The file is not regenerated: delete it and run `./project.sh start` again after adding or removing a GPU or installing the NVIDIA toolkit.
 
-- **Intel and AMD (Mesa):** the `android` container gets `/dev/dri`. On laptops with an additional AMD GPU, `DRI_PRIME` selects that one.
+- **Intel and AMD (Mesa):** the `android` container is given access to `/dev/dri`. On laptops with an additional AMD GPU, `DRI_PRIME` selects that one.
 - **NVIDIA (proprietary driver):** the host needs the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html). The GPU is reserved for the container and used for OpenGL and Vulkan, also on laptops with PRIME render offload. Without the toolkit, `project.sh` prints a warning and the container uses the other GPU or software rendering.
-- **Display:** windows open on the host's X server. The container gets `DISPLAY`, `/tmp/.X11-unix` and the X authority file (`$XAUTHORITY`, or else `~/.Xauthority`). Both variables are read each time the container starts, so it keeps working after you log in again.
-- **Sound:** goes to the host's PipeWire or PulseAudio through `/run/user/<uid>`.
+- **Display:** windows open on the host's X server. The container receives `DISPLAY`, `/tmp/.X11-unix` and the X authority file (`$XAUTHORITY`, or else `~/.Xauthority`). Both variables are read each time the container starts, so it continues to work after you log in again.
+- **Sound:** is routed to the host's PipeWire or PulseAudio through `/run/user/<uid>`.
 
 The X authority file, `/etc/machine-id`, `/dev/dri` and `/dev/snd` are mounted only if they exist on the host.
 

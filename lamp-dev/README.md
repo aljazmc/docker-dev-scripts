@@ -17,17 +17,17 @@ Dockerized LAMP (Linux, Apache, MariaDB, PHP) development environment.
 | Apache     | http://localhost      |                   |
 | phpMyAdmin | http://localhost:8080 | `root` / `<name>` |
 
-To run it next to another environment, choose other ports with `PORT_BASE=9000 ./project.sh start`: the site on 9000 and phpMyAdmin on 9001. `docker-compose.yml` keeps them, so you need `PORT_BASE` only the first time.
+To run it alongside another environment, choose other ports with `PORT_BASE=9000 ./project.sh start`: the site on 9000 and phpMyAdmin on 9001. `docker-compose.yml` records them, so `PORT_BASE` is needed only on the first start.
 
 On the first run (no `composer.json` yet) `./project.sh start` generates a small PHP project:
 
-- `public/index.php`: the document root. It connects to the database with PDO and greets with `src/Hello.php`.
+- `public/index.php`: the document root. It connects to the database with PDO and displays the greeting from `src/Hello.php`.
 - `src/Hello.php`: autoloaded under the `App\` namespace, tested in `tests/HelloTest.php` (`Tests\` namespace)
 - `composer.json` with PHPUnit, PHPUnit Watcher and PHP_CodeSniffer, `phpunit.xml`, `phpcs.xml` (PSR-12) and `phpunit-watcher.yml`
 
-On later runs it runs `composer install` instead. It then runs the tests and starts the services; the site starts once the database is ready.
+On subsequent runs it runs `composer install` instead. It then runs the tests and starts the services; the site starts once the database is ready.
 
-Existing files are not overwritten, so you can develop your own project in their place.
+Existing files are never overwritten, so the example can be replaced with your own project.
 
 The `web` service passes the database settings to PHP as the `DB_HOST`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` environment variables. The tool containers (`composer`, `phpunit` and `phpunit-watcher`) run only when you call them with `docker compose run --rm <service>`; `docker compose up -d` does not start them, as they are in the `tools` profile. For example:
 
@@ -39,7 +39,7 @@ docker compose exec web vendor/bin/phpcs
 
 ## Image
 
-`web` is built from `php:8.6-apache-trixie` with the `mysqli` and `pdo_mysql` extensions, `mod_rewrite`, the document root in `public/` and PHP's development settings. `PHP_VERSION` in `project.sh` sets the PHP version of the image, of the test containers and of Composer's dependency resolution.
+`web` is built from `php:8.6.1-apache-trixie` with the `mysqli` and `pdo_mysql` extensions, `mod_rewrite`, the document root in `public/` and PHP's development settings. `PHP_VERSION` in `project.sh` sets the PHP version of the image, of the test containers and of Composer's dependency resolution.
 
 On GNU/Linux the containers that write to this directory run with your user and group id, so the files they create are owned by you.
 

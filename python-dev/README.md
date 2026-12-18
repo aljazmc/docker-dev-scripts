@@ -15,13 +15,13 @@ Dockerized development environment for [Python](https://www.python.org).
 2. compiles it to `hello.pyc`
 3. runs it in the `python` container and prints the container's environment variables
 
-Existing files are not overwritten, so you can develop your own project in their place.
+Existing files are never overwritten, so the example can be replaced with your own project.
 
 On GNU/Linux the containers that write to this directory run with your user and group id, so the files they create are owned by you.
 
 ## Image
 
-Based on `debian:13.8` with `python3`. For a web project with a database see `django-dev`.
+Based on `debian:13.8` with `python3`. For a web project with a database, see `django-dev`.
 
 A shell in the container, with this directory as the home directory:
 

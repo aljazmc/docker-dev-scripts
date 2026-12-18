@@ -15,7 +15,7 @@ Dockerized development environment for [Haskell](https://www.haskell.org) with [
 2. compiles it with `stack ghc`
 3. runs it in the `haskell` container and prints the container's environment variables
 
-Existing files are not overwritten, so you can develop your own project in their place.
+Existing files are never overwritten, so the example can be replaced with your own project.
 
 On GNU/Linux the containers that write to this directory run with your user and group id, so the files they create are owned by you.
 
