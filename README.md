@@ -81,7 +81,7 @@ Run the commands in the directory of the environment.
 | Command | What it does |
 | --- | --- |
 | `./project.sh start` | sets up the environment and runs it |
-| `./project.sh clean` | removes it, after asking |
+| `./project.sh clean` | removes it, without asking |
 | `./project.sh makebundles` | packs a game for Linux and Windows, and with Godot and Heaps for macOS |
 | `./project.sh autoload` | rebuilds Composer's autoloader in `joomla-dev`, `lamp-dev` and `wordpress-dev` |
 
