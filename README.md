@@ -7,7 +7,7 @@
 [![languages: C · Go · Haskell · Java · Node.js · OCaml · Python · Rust](https://img.shields.io/badge/languages-C%20%C2%B7%20Go%20%C2%B7%20Haskell%20%C2%B7%20Java%20%C2%B7%20Node.js%20%C2%B7%20OCaml%20%C2%B7%20Python%20%C2%B7%20Rust-0a7bbb)](#environments)
 [![mobile: Kotlin Compose · React Native](https://img.shields.io/badge/mobile-Kotlin%20Compose%20%C2%B7%20React%20Native-3ddc84?logo=android&logoColor=white)](#environments)
 [![games: Bevy · Godot 4.8 C# · Heaps](https://img.shields.io/badge/games-Bevy%20%C2%B7%20Godot%204.8%20C%23%20%C2%B7%20Heaps-478cbf)](#environments)
-[![web: Django · Drupal 12 · Joomla · LAMP · Laravel · WordPress](https://img.shields.io/badge/web-Django%20%C2%B7%20Drupal%2012%20%C2%B7%20Joomla%20%C2%B7%20LAMP%20%C2%B7%20Laravel%20%C2%B7%20WordPress-0a7bbb)](#environments)
+[![web: Django · Drupal 12 · Joomla · LAMP · Laravel · Moodle · WordPress](https://img.shields.io/badge/web-Django%20%C2%B7%20Drupal%2012%20%C2%B7%20Joomla%20%C2%B7%20LAMP%20%C2%B7%20Laravel%20%C2%B7%20Moodle%20%C2%B7%20WordPress-0a7bbb)](#environments)
 [![databases: MariaDB 13.1 · PostgreSQL 19](https://img.shields.io/badge/databases-MariaDB%2013.1%20%C2%B7%20PostgreSQL%2019-003545?logo=mariadb&logoColor=white)](#environments)
 [![PHP: 8.5 · 8.6](https://img.shields.io/badge/PHP-8.5%20%C2%B7%208.6-777bb4?logo=php&logoColor=white)](#environments)
 [![extras: X11 for games · KVM for Android](https://img.shields.io/badge/extras-X11%20for%20games%20%C2%B7%20KVM%20for%20Android-d97706)](#requirements)
@@ -70,6 +70,7 @@ Each environment's `README.md` lists its URLs, passwords and additional commands
 | [joomla-dev](joomla-dev/) | Joomla, MariaDB, phpMyAdmin | installs Joomla, PHPUnit and PHP_CodeSniffer |
 | [lamp-dev](lamp-dev/) | Apache, PHP 8.6, MariaDB, phpMyAdmin | creates a PHP project and serves it |
 | [laravel-dev](laravel-dev/) | Laravel, MariaDB, phpMyAdmin, Node.js | creates a project, builds its assets and serves it |
+| [moodle-dev](moodle-dev/) | Moodle 5.3, MariaDB, phpMyAdmin | installs Moodle with Composer, PHPUnit and moodle-cs |
 | [wordpress-dev](wordpress-dev/) | WordPress, MariaDB, phpMyAdmin, Node.js | installs WordPress for developing themes |
 
 The monitoring environments (Zabbix, Prometheus and others) have moved to
@@ -84,7 +85,7 @@ Run the commands in the environment's directory.
 | `./project.sh start` | Sets up the environment and runs it. |
 | `./project.sh clean` | Removes the environment without asking for confirmation. |
 | `./project.sh makebundles` | Packages a game for Linux and Windows, and, with Godot and Heaps, also for macOS. |
-| `./project.sh autoload` | Regenerates Composer's autoloader in `joomla-dev`, `lamp-dev` and `wordpress-dev`. |
+| `./project.sh autoload` | Regenerates Composer's autoloader in `joomla-dev`, `lamp-dev`, `moodle-dev` and `wordpress-dev`. |
 
 > [!CAUTION]
 > `./project.sh clean` also removes **your own files and databases**: everything in
@@ -117,7 +118,7 @@ An environment is a directory containing up to three files; git ignores everythi
 | File | Purpose |
 | --- | --- |
 | `project.sh` | Writes `docker-compose.yml` and the example, installs their dependencies and runs them. |
-| `Dockerfile` | Builds the image; `joomla-dev` and `wordpress-dev` use prebuilt official images instead. |
+| `Dockerfile` | Builds the image; `joomla-dev`, `moodle-dev` and `wordpress-dev` use prebuilt images instead. |
 | `README.md` | Documents the environment. |
 
 All versions are pinned, so an environment builds identically over time. Debian
